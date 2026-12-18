@@ -169,3 +169,50 @@ function showRelease() {
 english["release.github"] = "see GitHub Releases";
 document.addEventListener("languagechange", () => { if (document.getElementById("version")) showRelease(); });
 document.addEventListener("DOMContentLoaded", loadRelease);
+
+// ---- Changelog: CHANGELOG.md is copied next to this page by the Pages workflow ----
+// A tiny Markdown subset (headings, lists, paragraphs, `code`, **bold**, https links). Text is HTML-escaped first.
+
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+function inline(text) {
+  return escapeHtml(text)
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
+}
+
+function renderChangelog(markdown) {
+  const start = markdown.indexOf("\n## ");
+  const lines = (start >= 0 ? markdown.slice(start + 1) : markdown).split(/\r?\n/);
+  let html = "";
+  let inList = false;
+  let item = null;
+  const flushItem = () => { if (item !== null) { html += `<li>${inline(item)}</li>`; item = null; } };
+  const closeList = () => { flushItem(); if (inList) { html += "</ul>"; inList = false; } };
+  for (const line of lines) {
+    if (line.startsWith("## ")) { closeList(); html += `<h3>${inline(line.slice(3).replace(/\[|\]/g, ""))}</h3>`; }
+    else if (line.startsWith("### ")) { closeList(); html += `<h4>${inline(line.slice(4))}</h4>`; }
+    else if (line.startsWith("- ")) { flushItem(); if (!inList) { html += "<ul>"; inList = true; } item = line.slice(2); }
+    else if (/^\s+\S/.test(line) && item !== null) { item += " " + line.trim(); }
+    else if (line.trim() === "") { closeList(); }
+    else { closeList(); html += `<p>${inline(line)}</p>`; }
+  }
+  closeList();
+  return html;
+}
+
+async function loadChangelog() {
+  try {
+    const response = await fetch("CHANGELOG.md", { cache: "no-cache" });
+    if (!response.ok) return; // the static link to GitHub stays
+    const html = renderChangelog(await response.text());
+    if (html) document.getElementById("changelog-body").innerHTML = html;
+  } catch {
+    // offline or opened from disk: keep the link
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadChangelog);
