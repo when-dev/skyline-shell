@@ -101,6 +101,7 @@ internal static class SelfTest
             await WindowStates();
             await Baseline();
             await Notifications();
+            await Updates();
             Results.Add(("Explorer tabs (one window, several tabs)", "one dock window; clicks act on the window", "needs manual test (tabs need Ctrl+T)", null));
             Results.Add(("Window on another virtual desktop", "click switches to that desktop and focuses it", "needs manual test (creating a desktop needs Win+Ctrl+D)", null));
             Results.Add(("Shift + click", "new window (same path as middle click)", "covered by the middle-click scenario; Shift itself needs manual test", null));
