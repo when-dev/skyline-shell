@@ -23,11 +23,15 @@ components, each under its own licence.
    Copyright (c) Microsoft Corporation. Licensed under the MIT License (text below).
    https://github.com/microsoft/CsWinRT
 
-4. Inno Setup (used to build the installer only; not part of the installed application)
+4. BouncyCastle.Cryptography 2.4.0 (NuGet package; checks the signature of update manifests)
+   Copyright (c) 2000-2024 The Legion of the Bouncy Castle Inc. (https://www.bouncycastle.org).
+   Licensed under the MIT License (text below). https://github.com/bcgit/bc-csharp
+
+5. Inno Setup (used to build the installer only; not part of the installed application)
    Copyright (C) 1997-2026 Jordan Russell; Portions Copyright (C) 2000-2026 Martijn Laan.
    https://jrsoftware.org/isinfo.php - distributed under the Inno Setup License.
 
-5. macOS cursor pack - NOT INCLUDED in this package
+6. macOS cursor pack - NOT INCLUDED in this package
    "macOS Cursors for Windows" 0.5 by antiden (https://github.com/antiden/macOS-cursors-for-Windows).
    Skyline Shell can apply these cursors when they are present next to SkylineShell.exe, but they are not distributed
    here: the pack's LICENSE file says MIT, while its README states that it is released under the Apple

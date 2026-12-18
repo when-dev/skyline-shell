@@ -8,6 +8,7 @@ following components, each under its own licence. The same list ships with the a
 | .NET 8 runtime and WPF (self-contained releases) | MIT | https://github.com/dotnet/runtime, https://github.com/dotnet/wpf |
 | System.Management 8.0.0 | MIT | https://github.com/dotnet/runtime |
 | C#/WinRT projections (WinRT.Runtime, Microsoft.Windows.SDK.NET) | MIT | https://github.com/microsoft/CsWinRT |
+| BouncyCastle.Cryptography 2.4.0 (update signature checks) | MIT | https://github.com/bcgit/bc-csharp |
 
 Build tools, not part of the installed app: [Inno Setup](https://jrsoftware.org/isinfo.php) (Inno Setup License).
 
