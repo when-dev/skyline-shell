@@ -83,6 +83,11 @@ internal static class SelfTest
                 await Notifications();
                 return;
             }
+            if (string.Equals(only, "updates", StringComparison.OrdinalIgnoreCase))
+            {
+                await Updates();
+                return;
+            }
             await Explorer();
             await Notepad();
             await Calculator();
@@ -895,6 +900,148 @@ internal static class SelfTest
             if (item != null) service.Remove(item);
             return (item is null ? "not in the list after 4 s" : $"listed, {banners} banner(s) on screen", item != null && banners > 0);
         });
+    }
+
+    // ---------------- updates ----------------
+
+    /// <summary>
+    /// The updater without the network: manifests and installers are served from memory and signed with a throwaway
+    /// key, so every rejection path and a whole update (up to the installer start) can be checked.
+    /// </summary>
+    private static async Task Updates()
+    {
+        await Scenario("Updates: version compare", "1.9.0 < 1.10.0, v1.2 = 1.2.0, suffixes ignored, junk rejected", () =>
+        {
+            bool ok = UpdateVersion.Parse("1.9.0") < UpdateVersion.Parse("1.10.0")
+                      && UpdateVersion.Parse("v1.2") == UpdateVersion.Parse("1.2.0")
+                      && UpdateVersion.Parse("2.0.0-beta.1") == UpdateVersion.Parse("2.0.0")
+                      && UpdateVersion.Parse("1.10.0") > UpdateVersion.Parse("1.9.9")
+                      && !UpdateVersion.TryParse("1.x", out _) && !UpdateVersion.TryParse("", out _);
+            return Task.FromResult((ok ? "all comparisons as expected" : "a comparison failed", ok));
+        });
+
+        var (privateKey, publicKey) = NewTestKey();
+        byte[] installer = Encoding.UTF8.GetBytes("fake Skyline Shell installer " + Environment.TickCount64);
+        string sha = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(installer)).ToLowerInvariant();
+        string Payload(string version, string url, string hash, long size) =>
+            $$"""{"version":"{{version}}","date":"2027-01-15","url":"{{url}}","sha256":"{{hash}}","size":{{size}},"minimumVersion":"1.0.0","mandatory":false,"notes":{"en":"Test notes","ru":"Тест","uk":"Тест"} }""";
+        const string url = "https://updates.test/SkylineShell-Setup-99.0.0.exe";
+        byte[] good = Sign(Payload("99.0.0", url, sha, installer.Length), privateKey);
+
+        await Scenario("Updates: manifest parsing", "fields read; http:// links, bad hashes and missing sizes rejected", () =>
+        {
+            var m = UpdateManifest.Parse(Encoding.UTF8.GetBytes(Payload("99.0.0", url, sha, installer.Length)));
+            bool fields = m.Version == new UpdateVersion(99, 0, 0) && m.Size == installer.Length && m.NotesFor("ru") == "Тест"
+                          && m.NotesFor("de") == "Test notes" && m.MinimumVersion == new UpdateVersion(1, 0, 0) && !m.Mandatory;
+            bool http = Throws(() => UpdateManifest.Parse(Encoding.UTF8.GetBytes(Payload("99.0.0", "http://updates.test/x.exe", sha, 1))));
+            bool hash = Throws(() => UpdateManifest.Parse(Encoding.UTF8.GetBytes(Payload("99.0.0", url, "abc", 1))));
+            bool size = Throws(() => UpdateManifest.Parse(Encoding.UTF8.GetBytes(Payload("99.0.0", url, sha, 0))));
+            bool older = !UpdateManifest.Parse(Encoding.UTF8.GetBytes(Payload("0.1.0", url, sha, 1))).IsRequiredFor(UpdateVersion.Current);
+            return Task.FromResult(($"fields {fields}, http rejected {http}, bad hash rejected {hash}, bad size rejected {size}, older never required {older}",
+                fields && http && hash && size && older));
+        });
+
+        await Scenario("Updates: signature", "valid accepted; tampered payload, wrong key and the release key on a test manifest rejected", () =>
+        {
+            bool valid = !Throws(() => UpdateVerifier.VerifyManifest(good, publicKey));
+            byte[] tampered = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(good).Replace(
+                Convert.ToBase64String(Encoding.UTF8.GetBytes(Payload("99.0.0", url, sha, installer.Length))),
+                Convert.ToBase64String(Encoding.UTF8.GetBytes(Payload("99.0.1", url, sha, installer.Length)))));
+            bool tamperedRejected = Throws(() => UpdateVerifier.VerifyManifest(tampered, publicKey));
+            bool wrongKey = Throws(() => UpdateVerifier.VerifyManifest(good, NewTestKey().PublicKey));
+            bool releaseKey = Throws(() => UpdateVerifier.VerifyManifest(good));
+            bool garbage = Throws(() => UpdateVerifier.VerifyManifest(Encoding.UTF8.GetBytes("<html>404</html>"), publicKey));
+            return Task.FromResult(($"valid {valid}, tampered rejected {tamperedRejected}, wrong key rejected {wrongKey}, release key rejects test manifest {releaseKey}, garbage rejected {garbage}",
+                valid && tamperedRejected && wrongKey && releaseKey && garbage));
+        });
+
+        await Scenario("Updates: offline", "check fails quietly (state Failed, no exception, no dialog)", async () =>
+        {
+            UpdateService.FetchOverride = _ => throw new System.Net.Http.HttpRequestException("No such host is known.");
+            try
+            {
+                await UpdateService.CheckAsync(manual: false);
+                return ($"state {UpdateService.State}: {UpdateService.Message}", UpdateService.State == UpdateService.UpdateState.Failed);
+            }
+            finally
+            {
+                UpdateService.FetchOverride = null;
+            }
+        });
+
+        string? launched = null;
+        UpdateService.PublicKeyOverride = publicKey;
+        UpdateService.InstalledOverride = true;
+        UpdateService.LaunchOverride = (file, arguments) =>
+        {
+            launched = $"{Path.GetFileName(file)} {arguments}";
+            return true;
+        };
+        try
+        {
+            UpdateService.FetchOverride = uri => Task.FromResult(uri.AbsolutePath.EndsWith("latest.json") ? good : installer);
+            await Scenario("Updates: simulated update", "newer version found, installer downloaded and verified, started silently", async () =>
+            {
+                await UpdateService.CheckAsync(manual: true);
+                if (UpdateService.Available is not { } manifest) return ($"no update found: {UpdateService.Message}", false);
+                await UpdateService.InstallAsync(manifest);
+                bool silent = launched != null && launched.Contains("/VERYSILENT") && launched.Contains("/SUPPRESSMSGBOXES")
+                              && launched.Contains("/CLOSEAPPLICATIONS") && launched.Contains("/RESTARTAPPLICATIONS") && launched.Contains("/SKYLINERESTART=1");
+                return ($"found {manifest.Version}; launched: {launched ?? "nothing"} ({UpdateService.Message})", silent);
+            });
+
+            launched = null;
+            byte[] corrupt = installer.ToArray();
+            corrupt[0] ^= 0xFF;
+            UpdateService.FetchOverride = uri => Task.FromResult(uri.AbsolutePath.EndsWith("latest.json") ? good : corrupt);
+            await Scenario("Updates: bad installer hash", "download rejected and deleted, installer never started", async () =>
+            {
+                await UpdateService.CheckAsync(manual: true);
+                if (UpdateService.Available is not { } manifest) return ("no update found", false);
+                await UpdateService.InstallAsync(manifest);
+                bool deleted = !File.Exists(Path.Combine(UpdateHealth.UpdatesFolder, "SkylineShell-Setup-99.0.0.exe"));
+                return ($"state {UpdateService.State}: {UpdateService.Message}; file deleted {deleted}; launched {launched ?? "nothing"}",
+                    UpdateService.State == UpdateService.UpdateState.Failed && deleted && launched is null);
+            });
+        }
+        finally
+        {
+            UpdateService.FetchOverride = null;
+            UpdateService.PublicKeyOverride = null;
+            UpdateService.InstalledOverride = null;
+            UpdateService.LaunchOverride = null;
+            UpdateHealth.ClearPending();
+            foreach (var file in Directory.Exists(UpdateHealth.UpdatesFolder) ? Directory.GetFiles(UpdateHealth.UpdatesFolder, "*99.0.0*") : [])
+                File.Delete(file);
+        }
+    }
+
+    private static bool Throws(Action action)
+    {
+        try
+        {
+            action();
+            return false;
+        }
+        catch (Exception ex) when (ex is UpdateException or FormatException or System.Text.Json.JsonException)
+        {
+            return true;
+        }
+    }
+
+    private static (Org.BouncyCastle.Crypto.Parameters.Ed25519PrivateKeyParameters PrivateKey, string PublicKey) NewTestKey()
+    {
+        var key = new Org.BouncyCastle.Crypto.Parameters.Ed25519PrivateKeyParameters(new Org.BouncyCastle.Security.SecureRandom());
+        return (key, Convert.ToBase64String(key.GeneratePublicKey().GetEncoded()));
+    }
+
+    private static byte[] Sign(string payload, Org.BouncyCastle.Crypto.Parameters.Ed25519PrivateKeyParameters key)
+    {
+        byte[] bytes = Encoding.UTF8.GetBytes(payload);
+        var signer = new Org.BouncyCastle.Crypto.Signers.Ed25519Signer();
+        signer.Init(true, key);
+        signer.BlockUpdate(bytes, 0, bytes.Length);
+        return Encoding.UTF8.GetBytes($$"""{"payload":"{{Convert.ToBase64String(bytes)}}","signature":"{{Convert.ToBase64String(signer.GenerateSignature())}}"}""");
     }
 
     private static async Task Scenario(string name, string expected, Func<Task<(string Actual, bool Pass)>> run)

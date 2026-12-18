@@ -98,6 +98,9 @@ internal static class UpdateHealth
         Delete();
     }
 
+    /// <summary>Drops a pending-update marker without acting on it (the self-test's simulated update).</summary>
+    internal static void ClearPending() => Delete();
+
     private static JsonObject? Read()
     {
         try
