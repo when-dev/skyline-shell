@@ -9,7 +9,7 @@
 <b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.uk.md">Українська</a></p>
 
 Skyline Shell puts a menu bar at the top of the screen and, if you like, a dock at the bottom that replaces the Windows
-taskbar. It is a single small app (about 35 MB of RAM, almost no CPU when idle) with no account and no telemetry.
+taskbar. It is a single small app (about 40 MB of RAM, almost no CPU when idle) with no account and no telemetry.
 
 ## Features
 
