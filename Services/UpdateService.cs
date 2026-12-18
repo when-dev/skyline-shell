@@ -124,6 +124,7 @@ internal static class UpdateService
         finally
         {
             _busy = false;
+            MemoryTrimmer.Schedule(3000); // the HTTPS/TLS stack touched memory: give the working set back, as after start
         }
     }
 
