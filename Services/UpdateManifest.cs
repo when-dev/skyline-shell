@@ -63,8 +63,15 @@ internal sealed record UpdateManifest(
     public string NotesFor(string language) =>
         Notes.TryGetValue(language, out var text) || Notes.TryGetValue("en", out text) ? text : Notes.Values.FirstOrDefault() ?? "";
 
-    /// <summary>Must be installed without asking: marked mandatory, or the running version is below the minimum.</summary>
-    public bool IsRequiredFor(UpdateVersion current) => Mandatory || (MinimumVersion is { } minimum && current < minimum);
+    /// <summary>A newer release than <paramref name="current"/>; nothing older or equal is ever installed (no downgrades).</summary>
+    public bool IsNewerThan(UpdateVersion current) => Version > current;
+
+    /// <summary>
+    /// Must be installed without asking: newer than the running version and marked mandatory, or the running version is
+    /// below the minimum. A replayed older manifest can therefore never force anything.
+    /// </summary>
+    public bool IsRequiredFor(UpdateVersion current) =>
+        IsNewerThan(current) && (Mandatory || (MinimumVersion is { } minimum && current < minimum));
 
     private static string RequiredString(JsonElement root, string name) =>
         root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String && value.GetString() is { Length: > 0 } text
