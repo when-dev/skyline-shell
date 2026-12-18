@@ -627,6 +627,28 @@ that RetroBar/ManagedShell use, with changes so the Windows taskbar (DockLike an
   `AllowSetForegroundWindow`. NOTIFYICON_VERSION_4 apps get an anchor under the icon, so their menus open below the bar.
   `Shell_NotifyIconGetRect` is answered with the icon's position in the bar.
 
+## Updates
+
+- **Source:** one constant, `UpdateService.ManifestUrl` = `https://when-dev.github.io/skyline-shell/latest.json`.
+  `latest.json` is `{ "payload": base64(manifest JSON), "signature": base64(Ed25519 signature of those bytes) }`; signing
+  the exact bytes avoids any JSON canonicalisation. The manifest: version, date, installer URL (HTTPS), SHA-256, size,
+  minimum version, mandatory flag, release notes (en/ru/uk) and a notes link.
+- **When:** about 60 s after start, then every 24 h, never in Off mode; "Check for updates" in Preferences any time.
+  10 s timeout, HTTPS only, no cookies, a fresh HttpClient per check, failures only logged. No extra process; between
+  checks only a timer exists. The BouncyCastle signature code loads on the first check.
+- **Accepted only if:** the signature verifies with the embedded public key (`UpdateVerifier.PublicKey`), the version is
+  newer than the running one, and the downloaded installer has exactly the signed size and SHA-256.
+- **Install:** `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /SKYLINERESTART=1`; the
+  installer starts the new version (`SKYLINERESTART`). Only an installed copy (its folder matches the uninstall entry's
+  `InstallLocation`) updates itself; a portable copy opens the release page.
+- **Rollback:** `update-pending.json` in `%APPDATA%\SkylineShell` counts starts of the new version; 30 s of running
+  confirms it (autostart is put back if the installer dropped it, and the installer is kept as `previous-*.exe` in
+  `%LOCALAPPDATA%\SkylineShell\Updates`). A third start without a confirmed one restores the classic look and points to
+  the previous installer.
+- **Self-test:** `--selftest updates` checks version comparison, manifest parsing, signatures (valid, tampered, wrong
+  key), a bad installer hash, an offline check and a whole simulated update with a fake installer, without the network.
+- Releasing: [RELEASING.md](RELEASING.md).
+
 ## Structure
 
 ```

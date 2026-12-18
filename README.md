@@ -22,6 +22,7 @@ taskbar. It is a single small app (about 35 MB of RAM, almost no CPU when idle) 
   Disturb, airplane mode, mobile hotspot and clipboard history. Win+A opens it.
 - **Notifications** from every app as banners at the top right, and a list under the clock.
 - **Light and dark** themes, blur and opacity you can change, and full-screen videos and games keep the screen.
+- **Updates** once a day, each one checked (signature and SHA-256) before it installs; automatic, ask first, or off.
 
 ## Install
 
@@ -42,7 +43,8 @@ Requirements: Windows 11, or Windows 10 version 2004 or later, 64-bit. Everythin
 
 ## Privacy
 
-No telemetry, no analytics, no account, no network requests.
+No telemetry, no analytics, no account. The only network request is the update check: a small signed file
+(`latest.json`) from this project's GitHub Pages site, once a day. Turn it off in **Preferences → General → Updates**.
 
 ## Build from source
 
@@ -58,6 +60,7 @@ dotnet run -c Release                   # run (quit from the menu bar, or Skylin
 `%APPDATA%\SkylineShell\selftest.md`.
 
 How every part works, measured numbers, settings and diagnostics: [docs/TECHNICAL.md](docs/TECHNICAL.md).
+Making a release (signing key, latest.json, GitHub Release): [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Licence
 

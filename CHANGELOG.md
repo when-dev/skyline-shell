@@ -6,6 +6,10 @@ follow [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- Automatic updates: a daily check of a signed `latest.json` (Ed25519), SHA-256-verified downloads, silent install and
+  restart; Preferences → General → Updates offers Automatic, Ask me (default) and Off, "Check for updates" and the
+  release notes. If a new version fails to start twice, the classic Windows look comes back and the previous installer
+  is kept for rollback.
 - Website with downloads, FAQ and this changelog, in English, Russian and Ukrainian.
 
 ### Security
