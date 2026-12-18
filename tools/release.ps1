@@ -20,7 +20,10 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot
-$dotnet = if (Get-Command dotnet -ErrorAction SilentlyContinue) { 'dotnet' } else { "$env:LOCALAPPDATA\Microsoft\dotnet-sdk\dotnet.exe" }
+# The first dotnet with an SDK: the one on PATH can be a runtime-only host that cannot build the signing tool.
+$dotnet = @('dotnet', "$env:LOCALAPPDATA\Microsoft\dotnet-sdk\dotnet.exe", "$env:ProgramFiles\dotnet\dotnet.exe") |
+    Where-Object { (Get-Command $_ -ErrorAction SilentlyContinue) -and (& $_ --list-sdks 2>$null) } | Select-Object -First 1
+if (-not $dotnet) { throw "No .NET SDK found (install the .NET 8 SDK)" }
 
 # ---- checks before anything changes ----
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw "Version must be major.minor.patch, e.g. 1.1.0" }
