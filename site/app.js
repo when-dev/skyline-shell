@@ -124,6 +124,57 @@ function t(key, lang = currentLang) {
   return (lang !== "en" && STRINGS[lang] && STRINGS[lang][key]) || english[key] || "";
 }
 
+/** Puts the white pill under the chosen language; animated unless this is the first placement. */
+function moveThumb(animate) {
+  const group = document.getElementById("lang");
+  const thumb = group.querySelector(".thumb");
+  const active = group.querySelector('button[aria-pressed="true"]');
+  if (!thumb || !active) return;
+  thumb.classList.toggle("instant", !animate || reduceMotion);
+  thumb.style.width = `${active.offsetWidth}px`;
+  thumb.style.transform = `translateX(${active.offsetLeft}px)`;
+}
+
+const isOnScreen = (el) => {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.bottom > 0 && r.top < innerHeight && !el.closest(".reveal:not(.in)") && !el.closest("details:not([open]) > :not(summary)");
+};
+
+let switching = null;
+
+/**
+ * Changes the language with a soft dissolve: only the texts that change and are on screen blur and fade out in a quick
+ * top-to-bottom ripple, the words swap, and they fade back in sharp. Everything else stays still.
+ */
+async function switchLanguage(lang) {
+  if (lang === currentLang) return;
+  remember(lang);
+  for (const button of document.querySelectorAll("#lang button")) button.setAttribute("aria-pressed", String(button.dataset.lang === lang));
+  moveThumb(true);
+  if (reduceMotion || !Element.prototype.animate) {
+    applyLanguage(lang);
+    return;
+  }
+  const token = (switching = {});
+  const changing = [...document.querySelectorAll("[data-i18n]")]
+    .filter((el) => el.textContent.trim() !== t(el.dataset.i18n, lang) && isOnScreen(el))
+    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+  const step = (i) => Math.min(i, 12) * 14;
+  const outs = changing.map((el, i) => el.animate(
+    { opacity: [1, 0], filter: ["blur(0px)", "blur(6px)"] },
+    { duration: 190, delay: step(i), easing: "cubic-bezier(0.4, 0, 1, 1)", fill: "forwards" }));
+  // Never wait on the animation alone: in a background tab (or without rendering) it may not progress.
+  await Promise.race([Promise.allSettled(outs.map((a) => a.finished)), new Promise((r) => setTimeout(r, 600))]);
+  if (token !== switching) { outs.forEach((a) => a.cancel()); return; } // a newer click took over
+  applyLanguage(lang);
+  for (const [i, el] of changing.entries()) {
+    el.animate(
+      { opacity: [0, 1], filter: ["blur(6px)", "blur(0px)"] },
+      { duration: 420, delay: step(i), easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "backwards" });
+  }
+  outs.forEach((a) => a.cancel());
+}
+
 function applyLanguage(lang) {
   currentLang = lang;
   document.documentElement.lang = lang;
@@ -311,12 +362,12 @@ function setupGlow() {
 
 document.addEventListener("DOMContentLoaded", () => {
   applyLanguage(pickLanguage());
+  moveThumb(false);
   for (const button of document.querySelectorAll("#lang button")) {
-    button.addEventListener("click", () => {
-      remember(button.dataset.lang);
-      applyLanguage(button.dataset.lang);
-    });
+    button.addEventListener("click", () => switchLanguage(button.dataset.lang));
   }
+  window.addEventListener("resize", () => moveThumb(false), { passive: true });
+  document.fonts?.ready.then(() => moveThumb(false));
   setupCopy();
   setupNav();
   setupReveal();
