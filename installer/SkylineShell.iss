@@ -93,6 +93,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchNow}"; Flags: nowait postinstall skipifsilent
+; A silent update started by Skyline Shell itself (/SKYLINERESTART=1) starts the new version when it is done.
+Filename: "{app}\{#AppExe}"; Flags: nowait runasoriginaluser; Check: RestartAfterUpdate
 
 [InstallDelete]
 ; MacBar, the app's former name: its program folder and shortcuts. Its settings stay until Skyline Shell has copied them.
@@ -113,6 +115,12 @@ Type: dirifempty; Name: "{app}"
 [Code]
 const
   RunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+
+{ Set by the app's updater; an ordinary silent install (an administrator's script) does not start the app. }
+function RestartAfterUpdate: Boolean;
+begin
+  Result := WizardSilent and (ExpandConstant('{param:SKYLINERESTART|0}') = '1');
+end;
 
 { Waits for every SkylineShell.exe started from AppDir (Skyline Shell and its watchdog) to exit, then stops any that remain. }
 procedure WaitAndStopProcesses(AppDir, ExeName: string);
