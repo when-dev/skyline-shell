@@ -167,6 +167,7 @@ public partial class App : Application
         Log.Info($"Started (v{typeof(App).Assembly.GetName().Version}, render tier {RenderCapability.Tier >> 16})");
         MemoryTrimmer.Schedule(4000);
         if (selfTest) Dispatcher.BeginInvoke(SelfTest.Run, DispatcherPriority.ApplicationIdle);
+        else UpdateService.Start(); // first check after about a minute, then daily
 
         // Diagnostic: verifies that a fatal crash still releases the AppBar reservation.
         if (Environment.GetEnvironmentVariable("SKYLINESHELL_CRASHTEST") == "1")
