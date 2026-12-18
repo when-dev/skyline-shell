@@ -181,7 +181,7 @@ internal sealed class DockDropData
             if (exePath != null && File.Exists(exePath))
             {
                 string arguments = string.Join(" ", files.Select(f => "\"" + f + "\""));
-                Process.Start(new ProcessStartInfo(exePath, arguments) { UseShellExecute = true })?.Dispose();
+                ShellLauncher.Open(exePath, arguments); // through Explorer when elevated, like every other launch
                 Log.Trace($"Dock: opened {files.Count} file(s) with {exePath}");
                 return;
             }

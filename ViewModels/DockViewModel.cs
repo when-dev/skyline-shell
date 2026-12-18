@@ -481,7 +481,7 @@ public sealed class DockViewModel : ObservableObject, IDisposable
         if (path is null || path.StartsWith("shell:", StringComparison.OrdinalIgnoreCase)) return;
         try
         {
-            Process.Start(new ProcessStartInfo(AppIdentity.ExplorerPath, $"/select,\"{path}\"") { UseShellExecute = true })?.Dispose();
+            ShellLauncher.Open(AppIdentity.ExplorerPath, $"/select,\"{path}\""); // through Explorer when elevated
         }
         catch (Exception ex)
         {
