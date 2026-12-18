@@ -17,6 +17,8 @@
     <Version>1.0.0</Version>
     <Product>Skyline Shell</Product>
     <Description>macOS-style menu bar for Windows 11</Description>
+    <!-- The release tools and the website are separate; never compile them into the app. -->
+    <DefaultItemExcludes>$(DefaultItemExcludes);tools\**;site\**</DefaultItemExcludes>
 
     <!-- Footprint: no ICU, English-only satellite resources, workstation non-concurrent GC. -->
     <InvariantGlobalization>true</InvariantGlobalization>
