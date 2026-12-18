@@ -5,18 +5,7 @@ follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-### Added
-- Automatic updates: a daily check of a signed `latest.json` (Ed25519), SHA-256-verified downloads, silent install and
-  restart; Preferences → General → Updates offers Automatic, Ask me (default) and Off, "Check for updates" and the
-  release notes. If a new version fails to start twice, the classic Windows look comes back and the previous installer
-  is kept for rollback.
-- Website with downloads, FAQ and this changelog, in English, Russian and Ukrainian.
-
-### Security
-- When Skyline Shell runs as administrator, apps it starts never inherit its rights, also when the normal way through
-  Explorer fails, and for files dropped on the dock.
-
-## [1.0.0]
+## [1.0.0] - 2026-12-18
 
 First public version.
 
@@ -29,6 +18,15 @@ First public version.
 - Restore commands: `--restore-taskbar`, `--restore-cursors`, `--restore-all`; a watchdog restores the taskbar if the app
   is killed.
 - Per-user installer in English, Russian and Ukrainian.
+- Automatic updates: a daily check of a signed `latest.json` (Ed25519), SHA-256-verified downloads, silent install and
+  restart; Preferences → General → Updates offers Automatic, Ask me (default) and Off, "Check for updates" and the
+  release notes. If a new version fails to start twice, the classic Windows look comes back and the previous installer
+  is kept for rollback.
+- Website with downloads, FAQ and this changelog, in English, Russian and Ukrainian.
+
+### Security
+- When Skyline Shell runs as administrator, apps it starts never inherit its rights, also when the normal way through
+  Explorer fails, and for files dropped on the dock.
 
 ### Changed
 - Renamed from MacBar to Skyline Shell, with a new icon. On the first start, settings, autostart and a running copy of
