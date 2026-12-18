@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Prepares a Skyline Shell release: version bump, installer, SHA-256, signed site/latest.json and release notes.
 
