@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Windows.Threading;
@@ -32,6 +33,34 @@ internal static class UpdateService
     // ---- test hooks (the self-test serves manifests and installers from memory and checks other keys) ----
     internal static Func<Uri, Task<byte[]>>? FetchOverride;
     internal static string? PublicKeyOverride;
+    internal static Func<string, string, bool>? LaunchOverride;
+    internal static bool? InstalledOverride;
+
+    /// <summary>Inno Setup's uninstall key for the installer's AppId.</summary>
+    private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F2C6A1E-4B7D-4E59-9C3A-6D1F0B2E7A41}_is1";
+
+    /// <summary>
+    /// This copy was installed by the installer (it can update itself). A portable or developer copy only reports that
+    /// an update exists and opens the release page.
+    /// </summary>
+    public static bool IsInstalledCopy
+    {
+        get
+        {
+            if (InstalledOverride is bool forced) return forced;
+            try
+            {
+                using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(UninstallKey);
+                string? location = (key?.GetValue("InstallLocation") as string)?.TrimEnd('\\');
+                string? here = Path.GetDirectoryName(Environment.ProcessPath)?.TrimEnd('\\');
+                return location != null && here != null && location.Equals(here, StringComparison.OrdinalIgnoreCase);
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
 
     private static AppSettings Settings => App.Settings.Current;
     public static bool Off => string.Equals(Settings.UpdateMode, "Off", StringComparison.OrdinalIgnoreCase);
@@ -93,7 +122,95 @@ internal static class UpdateService
 
     private static void OnAvailable(UpdateManifest manifest, bool manual)
     {
-        // Installing comes next; for now Preferences shows the new version.
+        if (manual) return; // Preferences shows "Install now"
+        if (IsInstalledCopy && (Automatic || manifest.IsRequiredFor(UpdateVersion.Current)))
+            System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => _ = InstallAsync(manifest));
+    }
+
+    /// <summary>
+    /// Downloads the installer, checks its size and SHA-256 against the signed manifest, then runs it silently and quits;
+    /// the installer starts the new version. A portable or developer copy opens the release page instead.
+    /// </summary>
+    public static async Task InstallAsync(UpdateManifest manifest)
+    {
+        if (!manifest.IsNewerThan(UpdateVersion.Current) || _busy) return;
+        if (!IsInstalledCopy)
+        {
+            SystemActions.Open((manifest.NotesUrl ?? new Uri(ReleasesUrl)).ToString());
+            return;
+        }
+        _busy = true;
+        try
+        {
+            Set(UpdateState.Downloading, $"Downloading Skyline Shell {manifest.Version}…");
+            string installer = await DownloadAsync(manifest);
+            if (!UpdateVerifier.InstallerMatches(installer, manifest))
+            {
+                File.Delete(installer);
+                throw new UpdateException("The downloaded installer does not match the signed SHA-256, so it was deleted.");
+            }
+            UpdateHealth.BeginUpdate(manifest.Version, installer);
+            string log = Path.Combine(UpdateHealth.UpdatesFolder, $"install-{manifest.Version}.log");
+            string arguments = $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /SKYLINERESTART=1 /LOG=\"{log}\"";
+            Log.Info($"Update: installing {manifest.Version} ({installer})");
+            bool started = LaunchOverride?.Invoke(installer, arguments) ?? Launch(installer, arguments);
+            if (!started) throw new UpdateException("The installer could not be started.");
+            Set(UpdateState.Downloading, $"Installing Skyline Shell {manifest.Version}…");
+            if (LaunchOverride is null) App.Quit(); // the installer then starts the new version
+        }
+        catch (Exception ex)
+        {
+            Log.Info($"Update install failed: {ex.GetType().Name}: {ex.Message}");
+            Set(UpdateState.Failed, ex is UpdateException ? ex.Message : "The update could not be downloaded.");
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private static async Task<string> DownloadAsync(UpdateManifest manifest)
+    {
+        Directory.CreateDirectory(UpdateHealth.UpdatesFolder);
+        string target = Path.Combine(UpdateHealth.UpdatesFolder, $"SkylineShell-Setup-{manifest.Version}.exe");
+        string partial = target + ".partial";
+        if (FetchOverride != null)
+        {
+            await File.WriteAllBytesAsync(partial, await FetchOverride(manifest.InstallerUrl));
+        }
+        else
+        {
+            using var client = NewClient(TimeSpan.FromMinutes(10));
+            using var response = await client.GetAsync(manifest.InstallerUrl, HttpCompletionOption.ResponseHeadersRead);
+            response.EnsureSuccessStatusCode();
+            await using var source = await response.Content.ReadAsStreamAsync();
+            await using var file = File.Create(partial);
+            var chunk = new byte[81920];
+            long total = 0;
+            int read;
+            while ((read = await source.ReadAsync(chunk)) > 0)
+            {
+                total += read;
+                if (total > manifest.Size) throw new UpdateException("The download is larger than the signed size.");
+                await file.WriteAsync(chunk.AsMemory(0, read));
+            }
+        }
+        File.Move(partial, target, overwrite: true);
+        return target;
+    }
+
+    private static bool Launch(string installer, string arguments)
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(installer, arguments) { UseShellExecute = false });
+            return process != null;
+        }
+        catch (Exception ex)
+        {
+            Log.Error("Starting the update installer failed", ex);
+            return false;
+        }
     }
 
     /// <summary>GETs a small HTTPS resource with a size cap and a timeout.</summary>
