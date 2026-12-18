@@ -124,3 +124,48 @@ document.addEventListener("DOMContentLoaded", () => {
     applyLanguage(currentLang);
   });
 });
+
+// ---- Latest release, from the same signed latest.json the app checks (payload = base64 JSON) ----
+// Without it (no release yet, or offline) the button keeps pointing at GitHub Releases.
+
+let release = null;
+
+async function loadRelease() {
+  try {
+    const response = await fetch("latest.json", { cache: "no-cache" });
+    if (!response.ok) throw new Error(String(response.status));
+    const manifest = await response.json();
+    const bytes = Uint8Array.from(atob(manifest.payload), (c) => c.charCodeAt(0));
+    const data = JSON.parse(new TextDecoder().decode(bytes));
+    if (/^https:\/\/github\.com\/when-dev\/skyline-shell\/releases\//.test(data.url) && /^[0-9a-f]{64}$/i.test(data.sha256)) release = data;
+  } catch {
+    release = null;
+  }
+  showRelease();
+}
+
+function showRelease() {
+  const version = document.getElementById("version");
+  const meta = document.getElementById("release-meta");
+  const notes = document.getElementById("release-notes");
+  const checksum = document.getElementById("checksum");
+  if (!release) {
+    version.textContent = t("release.github", currentLang) || "see GitHub Releases";
+    meta.textContent = "";
+    notes.hidden = true;
+    checksum.hidden = true;
+    return;
+  }
+  version.textContent = release.version;
+  meta.textContent = ` · ${release.date} · ${(release.size / 1048576).toFixed(1)} MB`;
+  document.getElementById("download").href = release.url;
+  document.getElementById("sha256").textContent = release.sha256;
+  const text = (release.notes && (release.notes[currentLang] || release.notes.en)) || "";
+  notes.textContent = text;
+  notes.hidden = text.length === 0;
+  checksum.hidden = false;
+}
+
+english["release.github"] = "see GitHub Releases";
+document.addEventListener("languagechange", () => { if (document.getElementById("version")) showRelease(); });
+document.addEventListener("DOMContentLoaded", loadRelease);
