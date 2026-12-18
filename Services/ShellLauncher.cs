@@ -1,3 +1,4 @@
+using System.IO;
 using System.Diagnostics;
 using System.Reflection;
 using System.Runtime.InteropServices;
@@ -26,9 +27,16 @@ internal static class ShellLauncher
                 Log.Trace($"Launched through Explorer (not elevated): {target} {arguments}");
                 return;
             }
+            catch (Exception ex) when (WindowActions.IsSelfElevated)
+            {
+                // Fail closed: a direct start would give the app Skyline Shell's administrator rights.
+                Log.Error($"Launching '{target}' through Explorer failed; not starting it with administrator rights", ex);
+                Views.Toast.Show($"Couldn't open {Path.GetFileNameWithoutExtension(target)} without administrator rights.", 4000);
+                return;
+            }
             catch (Exception ex)
             {
-                Log.Error($"Launching '{target}' through Explorer failed; starting it directly", ex);
+                Log.Error($"Launching '{target}' through Explorer failed; starting it directly", ex); // test switch only
             }
         }
         var info = new ProcessStartInfo(target) { UseShellExecute = true };
