@@ -31,6 +31,6 @@
   running one (replayed older manifests are ignored).
 - Automatic: downloads the installer, checks its size and SHA-256 against the signed manifest, runs it with
   `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS` and restarts. Ask me (default): shows
-  the release notes and asks first. A portable copy only opens the release page.
+  the release notes and asks first. A portable copy, or one running as administrator, only opens the release page.
 - If the new version fails to start twice, the third start restores the classic Windows look and points to the
   previous installer (kept in `%LOCALAPPDATA%\SkylineShell\Updates`).

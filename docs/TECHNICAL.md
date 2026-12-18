@@ -640,7 +640,9 @@ that RetroBar/ManagedShell use, with changes so the Windows taskbar (DockLike an
   newer than the running one, and the downloaded installer has exactly the signed size and SHA-256.
 - **Install:** `/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /SKYLINERESTART=1`; the
   installer starts the new version (`SKYLINERESTART`). Only an installed copy (its folder matches the uninstall entry's
-  `InstallLocation`) updates itself; a portable copy opens the release page.
+  `InstallLocation`) running with normal rights updates itself; a portable copy, or one running as administrator (no file
+  operations with admin rights in a user-writable folder), opens the release page. The verified installer is held open
+  with read-only sharing from the hash check until it has started, so nothing can swap it in between.
 - **Rollback:** `update-pending.json` in `%APPDATA%\SkylineShell` counts starts of the new version; 30 s of running
   confirms it (autostart is put back if the installer dropped it, and the installer is kept as `previous-*.exe` in
   `%LOCALAPPDATA%\SkylineShell\Updates`). A third start without a confirmed one restores the classic look and points to
