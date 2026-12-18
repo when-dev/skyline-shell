@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Skyline Shell: a macOS-inspired menu bar and dock for Windows</title>
   <meta name="description" content="Skyline Shell adds a menu bar, a dock, tray icons, Control Center and notifications to Windows 11. Free, open source, no telemetry, about 40 MB of RAM.">
-  <meta name="theme-color" content="#dcecff">
+  <meta name="theme-color" content="#e6f1ff">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-256.png">
   <link rel="canonical" href="https://when-dev.github.io/skyline-shell/">
@@ -17,23 +17,24 @@
 </head>
 <body>
   <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
 
-  <header class="top">
+  <header class="top" id="top-nav">
     <nav class="wrap nav" aria-label="Main">
-      <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28"> Skyline Shell</a>
+      <a class="brand" href="#top"><img src="icon.svg" alt="" width="30" height="30"> Skyline Shell</a>
       <div class="nav-links">
         <a href="#features" data-i18n="nav.features">Features</a>
         <a href="#faq" data-i18n="nav.faq">FAQ</a>
         <a href="#changelog" data-i18n="nav.changelog">Changelog</a>
         <a href="https://github.com/when-dev/skyline-shell">GitHub</a>
-        <label class="lang">
-          <span class="visually-hidden" data-i18n="lang.label">Language</span>
-          <select id="lang" aria-label="Language">
-            <option value="en">English</option>
-            <option value="ru">Русский</option>
-            <option value="uk">Українська</option>
-          </select>
-        </label>
+      </div>
+      <div class="nav-end">
+        <div class="lang" role="group" aria-label="Language" id="lang">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+          <button type="button" data-lang="uk" aria-pressed="false">UK</button>
+        </div>
+        <a class="button small primary js-download" href="https://github.com/when-dev/skyline-shell/releases/latest" data-i18n="nav.download">Download</a>
       </div>
     </nav>
   </header>
@@ -41,79 +42,157 @@
   <main id="main">
     <section class="hero" id="top">
       <div class="wrap hero-grid">
-        <div>
-          <h1 data-i18n="hero.title">A calm menu bar and dock for Windows</h1>
-          <p class="lead" data-i18n="hero.lead">Skyline Shell adds a macOS-inspired menu bar, a dock, tray icons, Control Center and notifications to Windows 11. Free, open source, light on memory.</p>
-          <div class="cta">
-            <a class="button primary" id="download" href="https://github.com/when-dev/skyline-shell/releases/latest">
+        <div class="hero-copy">
+          <p class="kicker reveal" data-i18n="hero.kicker">Free · Open source · Windows 11</p>
+          <h1 class="reveal" data-i18n="hero.title">A calm menu bar and dock for Windows</h1>
+          <p class="lead reveal" data-i18n="hero.lead">Skyline Shell adds a macOS-inspired menu bar, a dock, tray icons, Control Center and notifications to Windows 11. Free, open source, light on memory.</p>
+          <div class="cta reveal">
+            <a class="button primary large js-download" id="download" href="https://github.com/when-dev/skyline-shell/releases/latest">
+              <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <span data-i18n="hero.download">Download for Windows</span>
             </a>
-            <a class="button" href="https://github.com/when-dev/skyline-shell" data-i18n="hero.source">View source</a>
+            <a class="button large ghost" href="https://github.com/when-dev/skyline-shell" data-i18n="hero.source">View source</a>
           </div>
-          <p class="release" id="release">
-            <span data-i18n="release.latest">Latest version:</span> <strong id="version">see GitHub Releases</strong>
-            <span id="release-meta"></span>
-          </p>
-          <p class="release-notes" id="release-notes" hidden></p>
-          <details class="checksum" id="checksum" hidden>
-            <summary data-i18n="release.sha">SHA-256 of the installer</summary>
-            <code id="sha256"></code>
-          </details>
-          <p class="note" data-i18n="hero.note">Windows 11 or Windows 10 (2004+), 64-bit. Installs for your user only, no administrator rights.</p>
+          <div class="release reveal">
+            <p><span data-i18n="release.latest">Latest version:</span> <strong id="version">see GitHub Releases</strong><span id="release-meta"></span></p>
+            <p class="release-notes" id="release-notes" hidden></p>
+            <details class="checksum" id="checksum" hidden>
+              <summary data-i18n="release.sha">SHA-256 of the installer</summary>
+              <div class="sha-row"><code id="sha256"></code><button type="button" class="copy" id="copy-sha" data-i18n="copy">Copy</button></div>
+            </details>
+          </div>
+          <p class="note reveal" data-i18n="hero.note">Windows 11 or Windows 10 (2004+), 64-bit. Installs for your user only, no administrator rights.</p>
         </div>
-        <div class="mock" aria-hidden="true">
-          <div class="mock-screen">
-            <div class="mock-bar"><span class="dot"></span><span>File</span><span>Edit</span><span>View</span><span class="spacer"></span><span>⌕</span><span>◐</span><span>12:30</span></div>
-            <div class="mock-window"><div class="mock-title"></div><div class="mock-lines"><i></i><i></i><i></i></div></div>
-            <div class="mock-dock"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><i class="t5"></i><i class="sep"></i><i class="t6"></i></div>
+
+        <div class="stage reveal" aria-hidden="true">
+          <div class="device" id="device">
+            <div class="wallpaper">
+              <span class="sun"></span>
+              <svg class="skyline" viewBox="0 0 600 120" preserveAspectRatio="none"><path d="M0 120V82h40V60h28v22h22V40h34v42h18V66h30v16h26V30h38v52h20V58h32v24h24V48h30v34h22V70h28v12h30V36h36v46h26V62h30v20h26V54h30v66z"/></svg>
+            </div>
+            <div class="m-bar">
+              <span class="m-logo"></span><b>Files</b><span>Edit</span><span>View</span><span>Window</span>
+              <span class="m-space"></span>
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.2-4.2"/></svg>
+              <svg viewBox="0 0 24 24"><path d="M3 9.5a14 14 0 0 1 18 0M6 13a9 9 0 0 1 12 0M9.5 16.5a4 4 0 0 1 5 0"/><circle cx="12" cy="19.5" r="0.8"/></svg>
+              <span class="m-batt"><i></i></span>
+              <span class="m-clock" id="mock-clock">12:30</span>
+            </div>
+            <div class="m-window">
+              <div class="m-title"><span></span><span></span><span></span></div>
+              <div class="m-body"><i></i><i></i><i></i><i></i></div>
+            </div>
+            <div class="m-toast">
+              <span class="m-toast-icon"></span>
+              <div><b data-i18n="mock.from">Anna</b><span data-i18n="mock.msg">Are we still meeting at 7?</span></div>
+            </div>
+            <div class="m-dock">
+              <i style="--c1:#8fb5e6;--c2:#5d8fd4;--n:0"></i>
+              <i style="--c1:#ffd2b3;--c2:#ff9f6e;--n:1"></i>
+              <i style="--c1:#b5e3c8;--c2:#5fb98a;--n:2"></i>
+              <i style="--c1:#d9ccff;--c2:#9277e6;--n:3"></i>
+              <i style="--c1:#ffe3a3;--c2:#f0b93a;--n:4"></i>
+              <i style="--c1:#c9f0f5;--c2:#4fb8c9;--n:5"></i>
+              <span class="m-sep"></span>
+              <i style="--c1:#eef3fa;--c2:#b8c8de;--n:6"></i>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
+    <section class="wrap stats" aria-label="Numbers">
+      <div class="stat reveal"><b>~40</b><span data-i18n="stat.ram">MB of memory</span></div>
+      <div class="stat reveal"><b>0.2%</b><span data-i18n="stat.cpu">CPU when idle</span></div>
+      <div class="stat reveal"><b>0</b><span data-i18n="stat.trackers">trackers or ads</span></div>
+      <div class="stat reveal"><b>MIT</b><span data-i18n="stat.license">open-source licence</span></div>
+    </section>
+
     <section id="features" class="wrap section">
-      <h2 data-i18n="features.title">Everything in its place</h2>
-      <div class="cards">
-        <article class="card"><h3 data-i18n="f.bar.t">Top bar</h3><p data-i18n="f.bar.d">The active app's real menus, quick launch, search, keyboard language and a clock with a calendar, always at the top.</p></article>
-        <article class="card"><h3 data-i18n="f.dock.t">Dock</h3><p data-i18n="f.dock.d">Pinned and running apps with magnification and previews. It can replace the Windows taskbar and follows your taskbar pins.</p></article>
-        <article class="card"><h3 data-i18n="f.tray.t">Tray icons</h3><p data-i18n="f.tray.d">Every app's tray icon in the menu bar, with right-click menus that work as you expect.</p></article>
-        <article class="card"><h3 data-i18n="f.cc.t">Control Center</h3><p data-i18n="f.cc.d">Wi-Fi, Bluetooth, sound, brightness, Night light, dark mode, Do Not Disturb and more. Win+A opens it.</p></article>
-        <article class="card"><h3 data-i18n="f.theme.t">Light and dark</h3><p data-i18n="f.theme.d">Follows Windows or your choice, with adjustable blur and opacity. Full-screen videos and games get the whole screen.</p></article>
-        <article class="card"><h3 data-i18n="f.ram.t">Low RAM</h3><p data-i18n="f.ram.d">About 40 MB of memory and almost no CPU when idle. Everything is event driven; nothing polls in the background.</p></article>
+      <h2 class="reveal" data-i18n="features.title">Everything in its place</h2>
+      <div class="bento">
+        <article class="card glow reveal wide">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18"/></svg>
+          <h3 data-i18n="f.bar.t">Top bar</h3><p data-i18n="f.bar.d">The active app's real menus, quick launch, search, keyboard language and a clock with a calendar, always at the top.</p>
+        </article>
+        <article class="card glow reveal">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="6" rx="3"/><path d="M7 14v-2m5 2v-4m5 4v-2"/></svg>
+          <h3 data-i18n="f.dock.t">Dock</h3><p data-i18n="f.dock.d">Pinned and running apps with magnification and previews. It can replace the Windows taskbar and follows your taskbar pins.</p>
+        </article>
+        <article class="card glow reveal">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg>
+          <h3 data-i18n="f.tray.t">Tray icons</h3><p data-i18n="f.tray.d">Every app's tray icon in the menu bar, with right-click menus that work as you expect.</p>
+        </article>
+        <article class="card glow reveal">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><path d="M4 16h16M4 20h10"/></svg>
+          <h3 data-i18n="f.cc.t">Control Center</h3><p data-i18n="f.cc.d">Wi-Fi, Bluetooth, sound, brightness, Night light, dark mode, Do Not Disturb and more. Win+A opens it.</p>
+        </article>
+        <article class="card glow reveal">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor"/></svg>
+          <h3 data-i18n="f.theme.t">Light and dark</h3><p data-i18n="f.theme.d">Follows Windows or your choice, with adjustable blur and opacity. Full-screen videos and games get the whole screen.</p>
+        </article>
+        <article class="card glow reveal full">
+          <svg class="ico" viewBox="0 0 24 24"><path d="M4 16l4-5 4 3 4-6 4 4"/><path d="M4 20h16"/></svg>
+          <h3 data-i18n="f.ram.t">Low RAM</h3><p data-i18n="f.ram.d">About 40 MB of memory and almost no CPU when idle. Everything is event driven; nothing polls in the background.</p>
+        </article>
       </div>
     </section>
 
     <section class="wrap section" aria-labelledby="shots-title">
-      <h2 id="shots-title" data-i18n="shots.title">Screenshots</h2>
-      <div class="shots">
-        <figure class="shot"><div class="shot-frame" role="img" aria-label="Screenshot placeholder: menu bar"></div><figcaption data-i18n="shots.bar">Menu bar with tray icons and Control Center</figcaption></figure>
-        <figure class="shot"><div class="shot-frame dock" role="img" aria-label="Screenshot placeholder: dock"></div><figcaption data-i18n="shots.dock">Dock in place of the Windows taskbar</figcaption></figure>
-        <figure class="shot"><div class="shot-frame cc" role="img" aria-label="Screenshot placeholder: Control Center"></div><figcaption data-i18n="shots.cc">Control Center and notifications</figcaption></figure>
+      <h2 id="shots-title" class="reveal" data-i18n="shots.title">Screenshots</h2>
+      <div class="showcase">
+        <figure class="show reveal">
+          <div class="show-art cc" aria-hidden="true">
+            <div class="cc-panel">
+              <div class="cc-tile on"><i></i><span>Wi-Fi</span></div>
+              <div class="cc-tile on"><i></i><span>Bluetooth</span></div>
+              <div class="cc-tile"><i></i><span>Focus</span></div>
+              <div class="cc-tile"><i></i><span>Night light</span></div>
+              <div class="cc-slider"><span style="--v:72%"></span></div>
+              <div class="cc-slider"><span style="--v:48%"></span></div>
+            </div>
+          </div>
+          <figcaption><b data-i18n="f.cc.t">Control Center</b><span data-i18n="show.cc">Toggles, sliders and media in one glassy panel.</span></figcaption>
+        </figure>
+        <figure class="show reveal">
+          <div class="show-art notif" aria-hidden="true">
+            <div class="n-card"><span class="n-icon a"></span><div><b>Anna</b><i></i></div></div>
+            <div class="n-card"><span class="n-icon b"></span><div><b>Mail</b><i></i></div></div>
+            <div class="n-card"><span class="n-icon c"></span><div><b>Calendar</b><i></i></div></div>
+          </div>
+          <figcaption><b data-i18n="show.notif.t">Notifications</b><span data-i18n="show.notif">Messages from every app, as calm banners at the top right.</span></figcaption>
+        </figure>
+        <figure class="show reveal">
+          <div class="show-art dockart" aria-hidden="true">
+            <div class="d-row"><i></i><i></i><i class="big"></i><i class="mid"></i><i></i></div>
+          </div>
+          <figcaption><b data-i18n="f.dock.t">Dock</b><span data-i18n="show.dock">Your apps, magnified as you glide over them.</span></figcaption>
+        </figure>
       </div>
     </section>
 
-    <section id="faq" class="wrap section">
-      <h2 data-i18n="faq.title">Questions</h2>
-      <details class="faq"><summary data-i18n="faq.smartscreen.q">Windows SmartScreen warns about the installer. Is it safe?</summary>
+    <section id="faq" class="wrap section narrow">
+      <h2 class="reveal" data-i18n="faq.title">Questions</h2>
+      <details class="faq reveal"><summary data-i18n="faq.smartscreen.q">Windows SmartScreen warns about the installer. Is it safe?</summary>
         <p data-i18n="faq.smartscreen.a">The installer is not code-signed yet, so SmartScreen does not know it. Choose "More info", then "Run anyway". You can compare the file with the SHA-256 shown above, and the source code is on GitHub.</p></details>
-      <details class="faq"><summary data-i18n="faq.quit.q">How do I quit Skyline Shell?</summary>
+      <details class="faq reveal"><summary data-i18n="faq.quit.q">How do I quit Skyline Shell?</summary>
         <p data-i18n="faq.quit.a">Right-click an empty part of the menu bar and choose "Quit Skyline Shell". The Windows taskbar and tray icons come back right away.</p></details>
-      <details class="faq"><summary data-i18n="faq.restore.q">How do I get the classic Windows taskbar back?</summary>
+      <details class="faq reveal"><summary data-i18n="faq.restore.q">How do I get the classic Windows taskbar back?</summary>
         <p data-i18n="faq.restore.a">Preferences → General → "Restore classic Windows look and quit", or the Start menu shortcut "Skyline Shell - Restore classic Windows look". From a command line: SkylineShell.exe --restore-all. If the app is ever killed, a small watchdog restores the taskbar on its own.</p></details>
-      <details class="faq"><summary data-i18n="faq.uninstall.q">How do I uninstall it?</summary>
+      <details class="faq reveal"><summary data-i18n="faq.uninstall.q">How do I uninstall it?</summary>
         <p data-i18n="faq.uninstall.a">Settings → Apps → Installed apps → Skyline Shell → Uninstall. It restores the taskbar, tray icons and cursors and removes its settings.</p></details>
-      <details class="faq"><summary data-i18n="faq.windows.q">Does it work on Windows 10?</summary>
+      <details class="faq reveal"><summary data-i18n="faq.windows.q">Does it work on Windows 10?</summary>
         <p data-i18n="faq.windows.a">It is made for Windows 11 and also runs on Windows 10 version 2004 or later (64-bit). Some effects, such as rounded corners, look simpler on Windows 10.</p></details>
     </section>
 
     <section class="wrap section two-col">
-      <div id="privacy">
+      <div id="privacy" class="panel reveal">
         <h2 data-i18n="privacy.title">Privacy</h2>
         <p data-i18n="privacy.text">No telemetry, no analytics, no account. The only network request is the update check: once a day Skyline Shell downloads a small signed file (latest.json) from this site. You can turn it off in Preferences → General → Updates. This website has no trackers and sets no cookies.</p>
       </div>
-      <div id="requirements">
+      <div id="requirements" class="panel reveal">
         <h2 data-i18n="req.title">System requirements</h2>
-        <ul class="plain">
+        <ul class="checks">
           <li data-i18n="req.os">Windows 11, or Windows 10 version 2004 or later, 64-bit</li>
           <li data-i18n="req.ram">About 40 MB of RAM while running</li>
           <li data-i18n="req.disk">About 180 MB of disk space</li>
@@ -122,17 +201,31 @@
       </div>
     </section>
 
-    <section id="changelog" class="wrap section">
-      <h2 data-i18n="changelog.title">Changelog</h2>
-      <div id="changelog-body" class="changelog">
+    <section id="changelog" class="wrap section narrow">
+      <h2 class="reveal" data-i18n="changelog.title">Changelog</h2>
+      <div id="changelog-body" class="changelog reveal">
         <p><a href="https://github.com/when-dev/skyline-shell/blob/main/CHANGELOG.md" data-i18n="changelog.link">Read the changelog on GitHub</a></p>
+      </div>
+    </section>
+
+    <section class="wrap section">
+      <div class="cta-card reveal">
+        <img src="icon.svg" alt="" width="72" height="72">
+        <h2 data-i18n="cta.title">Try Skyline Shell today</h2>
+        <p data-i18n="cta.text">Free, a 62 MB download, and one click to get the classic Windows look back.</p>
+        <a class="button primary large js-download" href="https://github.com/when-dev/skyline-shell/releases/latest">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span data-i18n="hero.download">Download for Windows</span>
+        </a>
       </div>
     </section>
   </main>
 
   <footer class="wrap footer">
-    <p><span data-i18n="footer.license">Free and open source under the MIT licence.</span>
-      <a href="https://github.com/when-dev/skyline-shell">GitHub</a></p>
+    <div class="footer-row">
+      <a class="brand" href="#top"><img src="icon.svg" alt="" width="24" height="24"> Skyline Shell</a>
+      <p><span data-i18n="footer.license">Free and open source under the MIT licence.</span> <a href="https://github.com/when-dev/skyline-shell">GitHub</a></p>
+    </div>
     <p class="fine" data-i18n="footer.tm">Skyline Shell is an independent project and is not affiliated with Apple or Microsoft. macOS is a trademark of Apple Inc.; Windows is a trademark of Microsoft Corporation.</p>
   </footer>
 </body>
