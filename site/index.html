@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skyline Shell: a macOS-inspired menu bar and dock for Windows</title>
+  <meta name="description" content="Skyline Shell adds a menu bar, a dock, tray icons, Control Center and notifications to Windows 11. Free, open source, no telemetry, about 35 MB of RAM.">
+  <meta name="theme-color" content="#dcecff">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-256.png">
+  <link rel="canonical" href="https://when-dev.github.io/skyline-shell/">
+  <meta property="og:title" content="Skyline Shell">
+  <meta property="og:description" content="A macOS-inspired menu bar and dock for Windows 11. Free and open source.">
+  <meta property="og:image" content="https://when-dev.github.io/skyline-shell/icon-256.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+  <header class="top">
+    <nav class="wrap nav" aria-label="Main">
+      <a class="brand" href="#top"><img src="icon.svg" alt="" width="28" height="28"> Skyline Shell</a>
+      <div class="nav-links">
+        <a href="#features" data-i18n="nav.features">Features</a>
+        <a href="#faq" data-i18n="nav.faq">FAQ</a>
+        <a href="#changelog" data-i18n="nav.changelog">Changelog</a>
+        <a href="https://github.com/when-dev/skyline-shell">GitHub</a>
+        <label class="lang">
+          <span class="visually-hidden" data-i18n="lang.label">Language</span>
+          <select id="lang" aria-label="Language">
+            <option value="en">English</option>
+            <option value="ru">Русский</option>
+            <option value="uk">Українська</option>
+          </select>
+        </label>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div>
+          <h1 data-i18n="hero.title">A calm menu bar and dock for Windows</h1>
+          <p class="lead" data-i18n="hero.lead">Skyline Shell adds a macOS-inspired menu bar, a dock, tray icons, Control Center and notifications to Windows 11. Free, open source, light on memory.</p>
+          <div class="cta">
+            <a class="button primary" id="download" href="https://github.com/when-dev/skyline-shell/releases/latest">
+              <span data-i18n="hero.download">Download for Windows</span>
+            </a>
+            <a class="button" href="https://github.com/when-dev/skyline-shell" data-i18n="hero.source">View source</a>
+          </div>
+          <p class="release" id="release">
+            <span data-i18n="release.latest">Latest version:</span> <strong id="version">see GitHub Releases</strong>
+            <span id="release-meta"></span>
+          </p>
+          <details class="checksum" id="checksum" hidden>
+            <summary data-i18n="release.sha">SHA-256 of the installer</summary>
+            <code id="sha256"></code>
+          </details>
+          <p class="note" data-i18n="hero.note">Windows 11 or Windows 10 (2004+), 64-bit. Installs for your user only, no administrator rights.</p>
+        </div>
+        <div class="mock" aria-hidden="true">
+          <div class="mock-screen">
+            <div class="mock-bar"><span class="dot"></span><span>File</span><span>Edit</span><span>View</span><span class="spacer"></span><span>⌕</span><span>◐</span><span>12:30</span></div>
+            <div class="mock-window"><div class="mock-title"></div><div class="mock-lines"><i></i><i></i><i></i></div></div>
+            <div class="mock-dock"><i class="t1"></i><i class="t2"></i><i class="t3"></i><i class="t4"></i><i class="t5"></i><i class="sep"></i><i class="t6"></i></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="wrap section">
+      <h2 data-i18n="features.title">Everything in its place</h2>
+      <div class="cards">
+        <article class="card"><h3 data-i18n="f.bar.t">Top bar</h3><p data-i18n="f.bar.d">The active app's real menus, quick launch, search, keyboard language and a clock with a calendar, always at the top.</p></article>
+        <article class="card"><h3 data-i18n="f.dock.t">Dock</h3><p data-i18n="f.dock.d">Pinned and running apps with magnification and previews. It can replace the Windows taskbar and follows your taskbar pins.</p></article>
+        <article class="card"><h3 data-i18n="f.tray.t">Tray icons</h3><p data-i18n="f.tray.d">Every app's tray icon in the menu bar, with right-click menus that work as you expect.</p></article>
+        <article class="card"><h3 data-i18n="f.cc.t">Control Center</h3><p data-i18n="f.cc.d">Wi-Fi, Bluetooth, sound, brightness, Night light, dark mode, Do Not Disturb and more. Win+A opens it.</p></article>
+        <article class="card"><h3 data-i18n="f.theme.t">Light and dark</h3><p data-i18n="f.theme.d">Follows Windows or your choice, with adjustable blur and opacity. Full-screen videos and games get the whole screen.</p></article>
+        <article class="card"><h3 data-i18n="f.ram.t">Low RAM</h3><p data-i18n="f.ram.d">About 35 MB of memory and almost no CPU when idle. Everything is event driven; nothing polls in the background.</p></article>
+      </div>
+    </section>
+
+    <section class="wrap section" aria-labelledby="shots-title">
+      <h2 id="shots-title" data-i18n="shots.title">Screenshots</h2>
+      <div class="shots">
+        <figure class="shot"><div class="shot-frame" role="img" aria-label="Screenshot placeholder: menu bar"></div><figcaption data-i18n="shots.bar">Menu bar with tray icons and Control Center</figcaption></figure>
+        <figure class="shot"><div class="shot-frame dock" role="img" aria-label="Screenshot placeholder: dock"></div><figcaption data-i18n="shots.dock">Dock in place of the Windows taskbar</figcaption></figure>
+        <figure class="shot"><div class="shot-frame cc" role="img" aria-label="Screenshot placeholder: Control Center"></div><figcaption data-i18n="shots.cc">Control Center and notifications</figcaption></figure>
+      </div>
+    </section>
+
+    <section id="faq" class="wrap section">
+      <h2 data-i18n="faq.title">Questions</h2>
+      <details class="faq"><summary data-i18n="faq.smartscreen.q">Windows SmartScreen warns about the installer. Is it safe?</summary>
+        <p data-i18n="faq.smartscreen.a">The installer is not code-signed yet, so SmartScreen does not know it. Choose "More info", then "Run anyway". You can compare the file with the SHA-256 shown above, and the source code is on GitHub.</p></details>
+      <details class="faq"><summary data-i18n="faq.quit.q">How do I quit Skyline Shell?</summary>
+        <p data-i18n="faq.quit.a">Right-click an empty part of the menu bar and choose "Quit Skyline Shell". The Windows taskbar and tray icons come back right away.</p></details>
+      <details class="faq"><summary data-i18n="faq.restore.q">How do I get the classic Windows taskbar back?</summary>
+        <p data-i18n="faq.restore.a">Preferences → General → "Restore classic Windows look and quit", or the Start menu shortcut "Skyline Shell - Restore classic Windows look". From a command line: SkylineShell.exe --restore-all. If the app is ever killed, a small watchdog restores the taskbar on its own.</p></details>
+      <details class="faq"><summary data-i18n="faq.uninstall.q">How do I uninstall it?</summary>
+        <p data-i18n="faq.uninstall.a">Settings → Apps → Installed apps → Skyline Shell → Uninstall. It restores the taskbar, tray icons and cursors and removes its settings.</p></details>
+      <details class="faq"><summary data-i18n="faq.windows.q">Does it work on Windows 10?</summary>
+        <p data-i18n="faq.windows.a">It is made for Windows 11 and also runs on Windows 10 version 2004 or later (64-bit). Some effects, such as rounded corners, look simpler on Windows 10.</p></details>
+    </section>
+
+    <section class="wrap section two-col">
+      <div id="privacy">
+        <h2 data-i18n="privacy.title">Privacy</h2>
+        <p data-i18n="privacy.text">No telemetry, no analytics, no account. The only network request is the update check: once a day Skyline Shell downloads a small signed file (latest.json) from this site. You can turn it off in Preferences → General → Updates. This website has no trackers and sets no cookies.</p>
+      </div>
+      <div id="requirements">
+        <h2 data-i18n="req.title">System requirements</h2>
+        <ul class="plain">
+          <li data-i18n="req.os">Windows 11, or Windows 10 version 2004 or later, 64-bit</li>
+          <li data-i18n="req.ram">About 35 MB of RAM while running</li>
+          <li data-i18n="req.disk">About 180 MB of disk space</li>
+          <li data-i18n="req.admin">No administrator rights needed</li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="changelog" class="wrap section">
+      <h2 data-i18n="changelog.title">Changelog</h2>
+      <div id="changelog-body" class="changelog">
+        <p><a href="https://github.com/when-dev/skyline-shell/blob/main/CHANGELOG.md" data-i18n="changelog.link">Read the changelog on GitHub</a></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap footer">
+    <p><span data-i18n="footer.license">Free and open source under the MIT licence.</span>
+      <a href="https://github.com/when-dev/skyline-shell">GitHub</a></p>
+    <p class="fine" data-i18n="footer.tm">Skyline Shell is an independent project and is not affiliated with Apple or Microsoft. macOS is a trademark of Apple Inc.; Windows is a trademark of Microsoft Corporation.</p>
+  </footer>
+</body>
+</html>
