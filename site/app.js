@@ -1,1 +1,126 @@
 "use strict";
+
+// Skyline Shell website: translations and the language switcher. No cookies, no trackers;
+// the chosen language is remembered in localStorage only.
+
+const STRINGS = {
+  ru: {
+    "skip": "Перейти к содержимому",
+    "nav.features": "Возможности", "nav.faq": "Вопросы", "nav.changelog": "Изменения", "lang.label": "Язык",
+    "hero.title": "Спокойная строка меню и док для Windows",
+    "hero.lead": "Skyline Shell добавляет в Windows 11 строку меню в духе macOS, док, значки трея, Пункт управления и уведомления. Бесплатно, с открытым кодом и экономно к памяти.",
+    "hero.download": "Скачать для Windows", "hero.source": "Исходный код",
+    "hero.note": "Windows 11 или Windows 10 (2004+), 64-бит. Ставится только для вашего пользователя, без прав администратора.",
+    "release.latest": "Последняя версия:", "release.sha": "SHA-256 установщика", "release.github": "смотрите на GitHub",
+    "features.title": "Всё на своих местах",
+    "f.bar.t": "Строка меню", "f.bar.d": "Настоящие меню активного приложения, быстрый запуск, поиск, язык клавиатуры и часы с календарём — всегда сверху.",
+    "f.dock.t": "Док", "f.dock.d": "Закреплённые и запущенные приложения с увеличением и превью окон. Может заменить панель задач и следует за её закреплёнными значками.",
+    "f.tray.t": "Значки трея", "f.tray.d": "Значки всех приложений из трея — в строке меню, с привычными меню по правому щелчку.",
+    "f.cc.t": "Пункт управления", "f.cc.d": "Wi-Fi, Bluetooth, звук, яркость, ночной свет, тёмная тема, «Не беспокоить» и другое. Открывается по Win+A.",
+    "f.theme.t": "Светлая и тёмная тема", "f.theme.d": "Как в Windows или на ваш выбор, с настраиваемыми размытием и прозрачностью. Полноэкранные видео и игры получают весь экран.",
+    "f.ram.t": "Мало памяти", "f.ram.d": "Около 35 МБ памяти и почти ноль нагрузки на процессор в простое. Всё работает по событиям, ничего не опрашивается в фоне.",
+    "shots.title": "Скриншоты", "shots.bar": "Строка меню со значками трея и Пунктом управления", "shots.dock": "Док вместо панели задач Windows", "shots.cc": "Пункт управления и уведомления",
+    "faq.title": "Вопросы",
+    "faq.smartscreen.q": "Windows SmartScreen предупреждает об установщике. Это безопасно?",
+    "faq.smartscreen.a": "Установщик пока не подписан цифровой подписью, поэтому SmartScreen его не знает. Нажмите «Подробнее», затем «Выполнить в любом случае». Файл можно сверить с SHA-256 выше, а исходный код открыт на GitHub.",
+    "faq.quit.q": "Как закрыть Skyline Shell?",
+    "faq.quit.a": "Щёлкните правой кнопкой по пустому месту строки меню и выберите «Quit Skyline Shell». Панель задач и значки трея Windows сразу вернутся.",
+    "faq.restore.q": "Как вернуть классическую панель задач Windows?",
+    "faq.restore.a": "Preferences → General → «Restore classic Windows look and quit» или ярлык в меню «Пуск» «Skyline Shell - Вернуть классический вид Windows». Из командной строки: SkylineShell.exe --restore-all. Если приложение будет аварийно закрыто, небольшой сторожевой процесс сам вернёт панель задач.",
+    "faq.uninstall.q": "Как удалить программу?",
+    "faq.uninstall.a": "Параметры → Приложения → Установленные приложения → Skyline Shell → Удалить. Панель задач, значки трея и курсоры вернутся, настройки будут удалены.",
+    "faq.windows.q": "Работает ли на Windows 10?",
+    "faq.windows.a": "Программа сделана для Windows 11 и также работает на Windows 10 версии 2004 и новее (64-бит). Некоторые эффекты, например скруглённые углы, на Windows 10 выглядят проще.",
+    "privacy.title": "Конфиденциальность",
+    "privacy.text": "Без телеметрии, аналитики и учётной записи. Единственный сетевой запрос — проверка обновлений: раз в день Skyline Shell скачивает с этого сайта небольшой подписанный файл (latest.json). Её можно выключить в Preferences → General → Updates. На этом сайте нет трекеров и cookie.",
+    "req.title": "Системные требования",
+    "req.os": "Windows 11 или Windows 10 версии 2004 и новее, 64-бит", "req.ram": "Около 35 МБ памяти во время работы",
+    "req.disk": "Около 180 МБ на диске", "req.admin": "Права администратора не нужны",
+    "changelog.title": "Изменения", "changelog.link": "Список изменений на GitHub",
+    "footer.license": "Бесплатно и с открытым кодом по лицензии MIT.",
+    "footer.tm": "Skyline Shell — независимый проект, не связанный с Apple или Microsoft. macOS — товарный знак Apple Inc.; Windows — товарный знак Microsoft Corporation.",
+  },
+  uk: {
+    "skip": "Перейти до вмісту",
+    "nav.features": "Можливості", "nav.faq": "Питання", "nav.changelog": "Зміни", "lang.label": "Мова",
+    "hero.title": "Спокійний рядок меню та док для Windows",
+    "hero.lead": "Skyline Shell додає у Windows 11 рядок меню в дусі macOS, док, значки трею, Пункт керування та сповіщення. Безкоштовно, з відкритим кодом і ощадливо до пам'яті.",
+    "hero.download": "Завантажити для Windows", "hero.source": "Вихідний код",
+    "hero.note": "Windows 11 або Windows 10 (2004+), 64-біт. Встановлюється лише для вашого користувача, без прав адміністратора.",
+    "release.latest": "Остання версія:", "release.sha": "SHA-256 інсталятора", "release.github": "дивіться на GitHub",
+    "features.title": "Усе на своїх місцях",
+    "f.bar.t": "Рядок меню", "f.bar.d": "Справжні меню активного застосунку, швидкий запуск, пошук, мова клавіатури та годинник із календарем — завжди вгорі.",
+    "f.dock.t": "Док", "f.dock.d": "Закріплені й запущені застосунки зі збільшенням і превʼю вікон. Може замінити панель завдань і слідує за її закріпленими значками.",
+    "f.tray.t": "Значки трею", "f.tray.d": "Значки всіх застосунків із трею — у рядку меню, зі звичними меню за правим кліком.",
+    "f.cc.t": "Пункт керування", "f.cc.d": "Wi-Fi, Bluetooth, звук, яскравість, нічне світло, темна тема, «Не турбувати» та інше. Відкривається через Win+A.",
+    "f.theme.t": "Світла й темна тема", "f.theme.d": "Як у Windows або на ваш вибір, із розмиттям і прозорістю, які можна налаштувати. Повноекранні відео та ігри отримують увесь екран.",
+    "f.ram.t": "Мало пам'яті", "f.ram.d": "Близько 35 МБ пам'яті й майже нуль навантаження на процесор у простої. Усе працює за подіями, нічого не опитується у фоні.",
+    "shots.title": "Знімки екрана", "shots.bar": "Рядок меню зі значками трею та Пунктом керування", "shots.dock": "Док замість панелі завдань Windows", "shots.cc": "Пункт керування та сповіщення",
+    "faq.title": "Питання",
+    "faq.smartscreen.q": "Windows SmartScreen попереджає про інсталятор. Це безпечно?",
+    "faq.smartscreen.a": "Інсталятор поки не підписаний цифровим підписом, тому SmartScreen його не знає. Натисніть «Докладніше», потім «Усе одно запустити». Файл можна звірити з SHA-256 вище, а вихідний код відкритий на GitHub.",
+    "faq.quit.q": "Як закрити Skyline Shell?",
+    "faq.quit.a": "Клацніть правою кнопкою по порожньому місцю рядка меню й виберіть «Quit Skyline Shell». Панель завдань і значки трею Windows одразу повернуться.",
+    "faq.restore.q": "Як повернути класичну панель завдань Windows?",
+    "faq.restore.a": "Preferences → General → «Restore classic Windows look and quit» або ярлик у меню «Пуск» «Skyline Shell - Повернути класичний вигляд Windows». З командного рядка: SkylineShell.exe --restore-all. Якщо застосунок аварійно закриється, невеликий сторожовий процес сам поверне панель завдань.",
+    "faq.uninstall.q": "Як видалити програму?",
+    "faq.uninstall.a": "Параметри → Застосунки → Інстальовані застосунки → Skyline Shell → Видалити. Панель завдань, значки трею й курсори повернуться, налаштування буде видалено.",
+    "faq.windows.q": "Чи працює на Windows 10?",
+    "faq.windows.a": "Програму зроблено для Windows 11, і вона також працює на Windows 10 версії 2004 і новіше (64-біт). Деякі ефекти, наприклад заокруглені кути, на Windows 10 виглядають простіше.",
+    "privacy.title": "Конфіденційність",
+    "privacy.text": "Без телеметрії, аналітики й облікового запису. Єдиний мережевий запит — перевірка оновлень: раз на день Skyline Shell завантажує з цього сайту невеликий підписаний файл (latest.json). Її можна вимкнути в Preferences → General → Updates. На цьому сайті немає трекерів і cookie.",
+    "req.title": "Системні вимоги",
+    "req.os": "Windows 11 або Windows 10 версії 2004 і новіше, 64-біт", "req.ram": "Близько 35 МБ пам'яті під час роботи",
+    "req.disk": "Близько 180 МБ на диску", "req.admin": "Права адміністратора не потрібні",
+    "changelog.title": "Зміни", "changelog.link": "Список змін на GitHub",
+    "footer.license": "Безкоштовно та з відкритим кодом за ліцензією MIT.",
+    "footer.tm": "Skyline Shell — незалежний проєкт, не пов'язаний з Apple чи Microsoft. macOS — торговельна марка Apple Inc.; Windows — торговельна марка Microsoft Corporation.",
+  },
+};
+
+const LANGS = ["en", "ru", "uk"];
+const STORAGE_KEY = "skyline-shell-lang";
+const english = {};
+
+function remember(lang) {
+  try { localStorage.setItem(STORAGE_KEY, lang); } catch { /* private mode: just not remembered */ }
+}
+
+function pickLanguage() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (LANGS.includes(saved)) return saved;
+  } catch { /* ignore */ }
+  for (const tag of navigator.languages || [navigator.language || "en"]) {
+    const code = String(tag).toLowerCase().split("-")[0];
+    if (LANGS.includes(code)) return code;
+  }
+  return "en";
+}
+
+function t(key, lang) {
+  return (lang !== "en" && STRINGS[lang] && STRINGS[lang][key]) || english[key] || "";
+}
+
+function applyLanguage(lang) {
+  document.documentElement.lang = lang;
+  for (const el of document.querySelectorAll("[data-i18n]")) {
+    const key = el.dataset.i18n;
+    if (!(key in english)) english[key] = el.textContent.trim();
+    el.textContent = t(key, lang);
+  }
+  document.getElementById("lang").value = lang;
+  document.dispatchEvent(new CustomEvent("languagechange", { detail: lang }));
+}
+
+let currentLang = "en";
+
+document.addEventListener("DOMContentLoaded", () => {
+  currentLang = pickLanguage();
+  applyLanguage(currentLang);
+  document.getElementById("lang").addEventListener("change", (e) => {
+    currentLang = e.target.value;
+    remember(currentLang);
+    applyLanguage(currentLang);
+  });
+});
