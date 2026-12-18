@@ -1,0 +1,385 @@
+﻿<UserControl x:Class="SkylineShell.Views.Panels.ControlCenterPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:v="clr-namespace:SkylineShell.Views"
+             xmlns:p="clr-namespace:SkylineShell.Views.Panels"
+             xmlns:vm="clr-namespace:SkylineShell.ViewModels"
+             Width="344">
+    <UserControl.Resources>
+        <DataTemplate DataType="{x:Type vm:WifiViewModel}">
+            <p:WifiPanel />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:BluetoothViewModel}">
+            <p:BluetoothPanel />
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:NowPlayingViewModel}">
+            <p:NowPlayingPanel />
+        </DataTemplate>
+        <Style x:Key="TileTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style x:Key="TileSubtitle" TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!-- Round action button for tiles that run something (Screenshot, Clipboard, Do Not Disturb) -->
+        <Style x:Key="CircleButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" CornerRadius="15" Background="{DynamicResource CircleBrush}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.85" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- A full-width row of the Wi-Fi + Bluetooth tile: the hover/pressed highlight fills the row, rounded on the tile's
+             outer corners (Tag = CornerRadius) -->
+        <Style x:Key="RadioRow" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource TextBrush}" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+            <Setter Property="Padding" Value="14,0,14,0" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="Transparent" Padding="{TemplateBinding Padding}"
+                                CornerRadius="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Stretch" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource RowHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BarHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RadioTitle" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13.5" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style x:Key="RadioSubtitle" TargetType="TextBlock" BasedOn="{StaticResource Secondary}">
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Margin" Value="0,1,0,0" />
+        </Style>
+
+        <!-- Wi-Fi and Bluetooth: one tile exactly as tall as its grid rows; each row takes an equal share of it -->
+        <DataTemplate x:Key="Tile_radio">
+            <Border Style="{StaticResource Tile}" Padding="0" DataContext="{Binding Content}">
+                <Grid>
+                    <UniformGrid Columns="1">
+                        <Button x:Name="WifiRow" Style="{StaticResource RadioRow}" Command="{Binding ShowWifiCommand}" ToolTip="Show networks"
+                                AutomationProperties.Name="Wi-Fi networks"
+                                Visibility="{Binding ShowWifi, Converter={StaticResource BoolToVisibility}}">
+                            <Button.Tag>
+                                <CornerRadius>14,14,0,0</CornerRadius>
+                            </Button.Tag>
+                            <DockPanel>
+                                <CheckBox DockPanel.Dock="Left" Style="{StaticResource CircleToggle}" Width="34" Height="34" IsChecked="{Binding WifiOn}"
+                                          ToolTip="Turn Wi-Fi on or off" AutomationProperties.Name="Wi-Fi">
+                                    <Grid>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE701;" FontSize="16" Opacity="0.35" />
+                                        <TextBlock Style="{StaticResource Icon}" Text="{Binding WifiGlyph}" FontSize="16" />
+                                    </Grid>
+                                </CheckBox>
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="10" Opacity="0.6"
+                                           VerticalAlignment="Center" Margin="8,0,0,0" />
+                                <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock Text="Wi-Fi" Style="{StaticResource RadioTitle}" />
+                                    <TextBlock Text="{Binding WifiSubtitle}" Style="{StaticResource RadioSubtitle}" ToolTip="{Binding WifiSubtitle}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button x:Name="BluetoothRow" Style="{StaticResource RadioRow}" Command="{Binding ShowBluetoothCommand}" ToolTip="Show devices"
+                                AutomationProperties.Name="Bluetooth devices"
+                                Visibility="{Binding ShowBluetooth, Converter={StaticResource BoolToVisibility}}">
+                            <Button.Tag>
+                                <CornerRadius>0,0,14,14</CornerRadius>
+                            </Button.Tag>
+                            <DockPanel>
+                                <CheckBox DockPanel.Dock="Left" Style="{StaticResource CircleToggle}" Width="34" Height="34" IsChecked="{Binding BluetoothOn}"
+                                          ToolTip="Turn Bluetooth on or off" AutomationProperties.Name="Bluetooth">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE702;" FontSize="16" />
+                                </CheckBox>
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="10" Opacity="0.6"
+                                           VerticalAlignment="Center" Margin="8,0,0,0" />
+                                <StackPanel VerticalAlignment="Center" Margin="12,0,0,0">
+                                    <TextBlock Text="Bluetooth" Style="{StaticResource RadioTitle}" />
+                                    <TextBlock Text="{Binding BluetoothSubtitle}" Style="{StaticResource RadioSubtitle}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </UniformGrid>
+                    <!-- Thin divider between the rows -->
+                    <Border Height="1" VerticalAlignment="Center" Margin="14,0" Background="{DynamicResource SeparatorBrush}" IsHitTestVisible="False"
+                            Visibility="{Binding BothRadios, Converter={StaticResource BoolToVisibility}}" />
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Content.BothRadios}" Value="False">
+                    <Setter TargetName="WifiRow" Property="Tag">
+                        <Setter.Value>
+                            <CornerRadius>14</CornerRadius>
+                        </Setter.Value>
+                    </Setter>
+                    <Setter TargetName="BluetoothRow" Property="Tag">
+                        <Setter.Value>
+                            <CornerRadius>14</CornerRadius>
+                        </Setter.Value>
+                    </Setter>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <!-- Small tile: a round toggle or action button, then the title and state; the label may open a page -->
+        <DataTemplate x:Key="Tile_small">
+            <Border Style="{StaticResource Tile}" Padding="10,8" DataContext="{Binding Content}" AutomationProperties.Name="{Binding Title}">
+                <StackPanel>
+                    <Grid HorizontalAlignment="Left">
+                        <CheckBox x:Name="Toggle" Style="{StaticResource CircleToggle}" IsChecked="{Binding IsOn}" ToolTip="{Binding Title}"
+                                  AutomationProperties.Name="{Binding Title}" Visibility="Collapsed">
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" />
+                        </CheckBox>
+                        <Button x:Name="Action" Style="{StaticResource CircleButton}" Command="{Binding Action}" ToolTip="{Binding Title}"
+                                AutomationProperties.Name="{Binding Title}">
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="13" />
+                        </Button>
+                    </Grid>
+                    <Button x:Name="Label" Style="{StaticResource TileButton}" Command="{Binding Detail}" Margin="-4,4,-4,0" Padding="4,0" IsHitTestVisible="{Binding HasDetail}">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="8" Opacity="0.6" VerticalAlignment="Top" Margin="2,3,0,0"
+                                       Visibility="{Binding HasDetail, Converter={StaticResource BoolToVisibility}}" />
+                            <StackPanel>
+                                <TextBlock Text="{Binding Title}" Style="{StaticResource TileTitle}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Subtitle}" Style="{StaticResource TileSubtitle}" />
+                            </StackPanel>
+                        </DockPanel>
+                    </Button>
+                </StackPanel>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Content.IsToggle}" Value="True">
+                    <Setter TargetName="Toggle" Property="Visibility" Value="Visible" />
+                    <Setter TargetName="Action" Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Tile_display">
+            <Border Style="{StaticResource Tile}" Margin="0,0,0,10" DataContext="{Binding Content}">
+                <StackPanel>
+                    <TextBlock Text="Display" Style="{StaticResource TileTitle}" Margin="2,0,0,8" />
+                    <v:MacSlider DataContext="{Binding Display}" Value="{Binding Value}" Tag="&#xE706;" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Tile_sound">
+            <Border Style="{StaticResource Tile}" Margin="0,0,0,10" DataContext="{Binding Content.Sound}">
+                <StackPanel>
+                    <DockPanel Margin="2,0,0,8">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Width="22" Height="22" ToolTip="Output devices"
+                                Command="{Binding DataContext.ToggleDevicesCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE70D;" FontSize="9" />
+                        </Button>
+                        <TextBlock Text="Sound" Style="{StaticResource TileTitle}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel IsEnabled="{Binding Available}">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource IconButton}" Command="{Binding MuteCommand}" Margin="6,0,-2,0" ToolTip="Mute">
+                            <TextBlock Style="{StaticResource Icon}" Text="{Binding VolumeGlyph}" FontSize="14" />
+                        </Button>
+                        <v:MacSlider Value="{Binding Volume}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <ItemsControl ItemsSource="{Binding Devices}" Focusable="False" Margin="-4,8,-4,0"
+                                  Visibility="{Binding DataContext.ShowDevices, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVisibility}}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <Button Style="{StaticResource ListRow}" Command="{Binding SelectCommand}" ToolTip="Use this output">
+                                    <DockPanel>
+                                        <TextBlock x:Name="Check" DockPanel.Dock="Right" Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="11"
+                                                   Foreground="{DynamicResource AccentBrush}" Visibility="Hidden" />
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE7F5;" FontSize="13" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="12" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </Button>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding IsDefault}" Value="True">
+                                        <Setter TargetName="Check" Property="Visibility" Value="Visible" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <DataTemplate x:Key="Tile_nowplaying">
+            <Border Style="{StaticResource Tile}" Margin="0,0,0,10" DataContext="{Binding Content.NowPlaying}" Padding="8">
+                <StackPanel>
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                            <Button Style="{StaticResource MediaButton}" Command="{Binding PreviousCommand}" IsEnabled="{Binding CanPrevious}" Width="28" Height="28">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE892;" FontSize="12" />
+                            </Button>
+                            <Button Style="{StaticResource MediaButton}" Command="{Binding PlayPauseCommand}" IsEnabled="{Binding CanPlayPause}" Width="32" Height="32">
+                                <TextBlock Style="{StaticResource Icon}" Text="{Binding PlayPauseGlyph}" FontSize="16" />
+                            </Button>
+                            <Button Style="{StaticResource MediaButton}" Command="{Binding NextCommand}" IsEnabled="{Binding CanNext}" Width="28" Height="28">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE893;" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                        <Button Style="{StaticResource TileButton}" Padding="2" ToolTip="Show Now Playing"
+                                Command="{Binding DataContext.ShowMediaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Left" Width="44" Height="44" CornerRadius="8" Background="{DynamicResource CircleBrush}" Margin="0,0,10,0">
+                                    <Grid>
+                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE8D6;" FontSize="18" Opacity="0.6" />
+                                        <Border CornerRadius="8" Visibility="{Binding HasArtwork, Converter={StaticResource BoolToVisibility}}">
+                                            <Border.Background>
+                                                <ImageBrush ImageSource="{Binding Artwork}" Stretch="UniformToFill" />
+                                            </Border.Background>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" Style="{StaticResource TileTitle}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Artist}" Style="{StaticResource TileSubtitle}" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </DockPanel>
+                    <v:MacSlider Style="{StaticResource ProgressSlider}" Maximum="{Binding Duration}" Value="{Binding Position}" IsEnabled="{Binding CanSeek}"
+                                 Margin="4,8,4,0" Visibility="{Binding HasTimeline, Converter={StaticResource BoolToVisibility}}" />
+                </StackPanel>
+            </Border>
+        </DataTemplate>
+
+        <!-- Detail pages of the new tiles -->
+        <DataTemplate DataType="{x:Type vm:KeepAwakeDetail}">
+            <StackPanel Width="324" Margin="0,6,0,8">
+                <TextBlock Text="Keep Awake" Style="{StaticResource PanelTitle}" Margin="10,0,10,2" />
+                <TextBlock Text="{Binding Status}" Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="10,0,10,6" />
+                <ItemsControl ItemsSource="{Binding Choices}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource MenuRow}" Content="{Binding Text}" Command="{Binding Command}" AutomationProperties.Name="{Binding Text}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ScreenshotDetail}">
+            <StackPanel Width="324" Margin="0,6,0,8">
+                <TextBlock Text="Screenshot" Style="{StaticResource PanelTitle}" Margin="10,0,10,6" />
+                <Button Style="{StaticResource MenuRow}" Command="{Binding SelectionCommand}" AutomationProperties.Name="Selection">
+                    <DockPanel><TextBlock Style="{StaticResource Icon}" Text="&#xF407;" FontSize="13" Margin="0,0,10,0" /><TextBlock Text="Selection" /></DockPanel>
+                </Button>
+                <Button Style="{StaticResource MenuRow}" Command="{Binding WindowCommand}" AutomationProperties.Name="Window">
+                    <DockPanel><TextBlock Style="{StaticResource Icon}" Text="&#xE737;" FontSize="13" Margin="0,0,10,0" /><TextBlock Text="Window" /></DockPanel>
+                </Button>
+                <Button Style="{StaticResource MenuRow}" Command="{Binding FullScreenCommand}" AutomationProperties.Name="Full screen">
+                    <DockPanel><TextBlock Style="{StaticResource Icon}" Text="&#xE740;" FontSize="13" Margin="0,0,10,0" /><TextBlock Text="Full screen" /></DockPanel>
+                </Button>
+                <TextBlock Text="Timer" Style="{StaticResource SectionLabel}" Margin="10,8,10,4" />
+                <Border Style="{StaticResource SegmentHost}" Margin="10,0">
+                    <UniformGrid Columns="4">
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ShotDelay" Content="Off" IsChecked="{Binding NoDelay}" />
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ShotDelay" Content="3 s" IsChecked="{Binding Delay3}" />
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ShotDelay" Content="5 s" IsChecked="{Binding Delay5}" />
+                        <RadioButton Style="{StaticResource Segment}" GroupName="ShotDelay" Content="10 s" IsChecked="{Binding Delay10}" />
+                    </UniformGrid>
+                </Border>
+                <TextBlock Text="Saved to Pictures\Screenshots and copied to the clipboard. Right-click or Esc cancels a selection."
+                           Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="10,8,10,0" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type vm:ClipboardDetail}">
+            <StackPanel Width="324" Margin="0,6,0,8">
+                <DockPanel Margin="10,0,6,4">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Clear" Command="{Binding ClearCommand}" />
+                    <TextBlock Text="Clipboard" Style="{StaticResource PanelTitle}" VerticalAlignment="Center" />
+                </DockPanel>
+                <TextBlock Text="Nothing copied yet." Style="{StaticResource Secondary}" Margin="10,4,10,8"
+                           Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}" />
+                <ItemsControl ItemsSource="{Binding Entries}" Focusable="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Button Style="{StaticResource MenuRow}" Command="{Binding Command}" ToolTip="Copy again">
+                                <TextBlock Text="{Binding Preview}" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Text="The last 10 texts you copied, kept in memory only and forgotten when Skyline Shell quits."
+                           Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="10,8,10,4" />
+                <Button Style="{StaticResource MenuRow}" Content="Windows clipboard history settings…" Command="{Binding OpenWindowsHistoryCommand}" />
+            </StackPanel>
+        </DataTemplate>
+        <v:SlotTemplateSelector x:Key="SlotTemplates" />
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- Tiles: the toggle grid (Wi-Fi/Bluetooth 2×2, small tiles 1×1), then Display, Sound and Now Playing.
+             Which tiles and their order: Preferences > Control Center; unsupported ones are left out. -->
+        <StackPanel Margin="10" Visibility="{Binding IsMain, Converter={StaticResource BoolToVisibility}}">
+            <ItemsControl ItemsSource="{Binding GridTiles}" ItemTemplateSelector="{StaticResource SlotTemplates}" Focusable="False" Margin="0,0,0,10">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <v:TileGrid />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Key}" Value="radio">
+                                <Setter Property="v:TileGrid.ColumnSpan" Value="2" />
+                                <Setter Property="v:TileGrid.RowSpan" Value="{Binding Content.RadioRows}" />
+                            </DataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding Key}" Value="radio" />
+                                    <Condition Binding="{Binding Content.RadioRows}" Value="0" />
+                                </MultiDataTrigger.Conditions>
+                                <Setter Property="Visibility" Value="Collapsed" />
+                            </MultiDataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+            </ItemsControl>
+            <ItemsControl ItemsSource="{Binding WideTiles}" ItemTemplateSelector="{StaticResource SlotTemplates}" Focusable="False" />
+            <Button Style="{StaticResource MenuRow}" Content="Settings…" Command="{Binding SettingsCommand}" Margin="-5,-4,-5,-4" />
+        </StackPanel>
+
+        <!-- Detail page -->
+        <DockPanel Visibility="{Binding IsMain, Converter={StaticResource InverseBoolToVisibility}}">
+            <DockPanel DockPanel.Dock="Top" Margin="8,8,12,0">
+                <Button Style="{StaticResource IconButton}" Command="{Binding BackCommand}" ToolTip="Back to Control Center" Margin="0,0,6,0">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE76B;" FontSize="11" />
+                </Button>
+                <TextBlock Text="Control Center" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+            </DockPanel>
+            <ContentControl Content="{Binding Detail}" HorizontalAlignment="Center" Focusable="False" />
+        </DockPanel>
+    </Grid>
+</UserControl>

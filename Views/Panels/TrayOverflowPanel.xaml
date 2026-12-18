@@ -1,0 +1,27 @@
+<UserControl x:Class="SkylineShell.Views.Panels.TrayOverflowPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             MinWidth="120" MaxWidth="260">
+    <StackPanel Margin="6">
+        <!-- Whole area is a drop zone: reorder inside the overflow, or move bar icons in -->
+        <Border Background="Transparent" AllowDrop="True" MinHeight="30" Padding="2"
+                DragOver="List_DragOver" Drop="List_Drop" DragLeave="List_DragLeave">
+            <StackPanel>
+                <ItemsControl x:Name="OverflowList" ItemsSource="{Binding Tray.Overflow}" Focusable="False"
+                              ItemTemplate="{StaticResource TrayIconTemplate}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel MaxWidth="236" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+                <Border Height="2" CornerRadius="1" Background="{DynamicResource AccentBrush}" Margin="4,3,4,0"
+                        Visibility="{Binding Tray.DropAtEndOverflow, Converter={StaticResource BoolToVisibility}}" />
+            </StackPanel>
+        </Border>
+        <TextBlock Text="Drag icons here or onto the bar · Shift+right-click for options" Style="{StaticResource Secondary}"
+                   FontSize="10" TextWrapping="Wrap" Margin="6,4,6,0" />
+        <Border Style="{StaticResource MenuSeparator}" Margin="4,6" />
+        <Button Style="{StaticResource MenuRow}" Content="Tray Settings…" Click="Preferences_Click" Margin="-1,0" />
+    </StackPanel>
+</UserControl>

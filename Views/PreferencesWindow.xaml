@@ -1,0 +1,701 @@
+﻿<Window x:Class="SkylineShell.Views.PreferencesWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:v="clr-namespace:SkylineShell.Views"
+        Title="Skyline Shell Preferences" Icon="pack://application:,,,/Assets/SkylineShell.ico"
+        Width="660" Height="700" WindowStyle="None" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen" ShowInTaskbar="True" Background="Transparent"
+        UseLayoutRounding="True" TextOptions.TextFormattingMode="Display"
+        FontFamily="{StaticResource UiFont}" FontSize="13" Foreground="{DynamicResource TextBrush}">
+    <Window.Resources>
+        <Style x:Key="SettingRow" TargetType="DockPanel">
+            <Setter Property="Margin" Value="0,5" />
+            <Setter Property="LastChildFill" Value="True" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock" BasedOn="{StaticResource SectionLabel}">
+            <Setter Property="Margin" Value="4,14,4,6" />
+        </Style>
+        <Style x:Key="PageTab" TargetType="RadioButton" BasedOn="{StaticResource Segment}">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Height" Value="28" />
+            <Setter Property="MinWidth" Value="70" />
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="Root">
+        <DockPanel>
+            <!-- Title bar -->
+            <Grid DockPanel.Dock="Top" Height="40" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="16,0,0,0">
+                    <Image Source="pack://application:,,,/Assets/SkylineShell.ico" Width="16" Height="16" Margin="0,0,8,0" />
+                    <TextBlock Text="Skyline Shell Preferences" FontWeight="SemiBold" />
+                </StackPanel>
+                <Button Style="{StaticResource IconButton}" HorizontalAlignment="Right" Margin="0,0,8,0" Click="Close_Click">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE711;" FontSize="11" />
+                </Button>
+            </Grid>
+
+            <!-- Pages -->
+            <Border DockPanel.Dock="Top" Style="{StaticResource SegmentHost}" HorizontalAlignment="Center" Margin="0,0,0,6">
+                <StackPanel Orientation="Horizontal">
+                    <RadioButton Style="{StaticResource PageTab}" GroupName="Page" Content="General" IsChecked="{Binding IsGeneral}" />
+                    <RadioButton Style="{StaticResource PageTab}" GroupName="Page" Content="Appearance" IsChecked="{Binding IsAppearance}" />
+                    <RadioButton Style="{StaticResource PageTab}" GroupName="Page" Content="Menu Bar" IsChecked="{Binding IsMenuBar}" />
+                    <RadioButton Style="{StaticResource PageTab}" GroupName="Page" Content="Dock" IsChecked="{Binding IsDock}" />
+                    <RadioButton Style="{StaticResource PageTab}" GroupName="Page" Content="Control Center" IsChecked="{Binding IsControlCenter}" />
+                    <RadioButton Style="{StaticResource PageTab}" GroupName="Page" Content="Tray" IsChecked="{Binding IsTray}" />
+                    <RadioButton Style="{StaticResource PageTab}" GroupName="Page" Content="Quick Launch" IsChecked="{Binding IsQuickLaunch}" />
+                </StackPanel>
+            </Border>
+
+            <DockPanel DockPanel.Dock="Bottom" Margin="20,6,20,12">
+                <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Open folder" Command="{Binding OpenFolderCommand}" />
+                <TextBlock Text="{Binding SettingsPath}" Style="{StaticResource Secondary}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+            </DockPanel>
+
+            <Grid>
+                <!-- ============ General ============ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsGeneral, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Margin="16,0,16,8">
+                        <TextBlock Text="SkylineShell" Style="{StaticResource CardTitle}" Margin="4,4,4,6" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShellEnabled}" AutomationProperties.Name="Enable Skyline Shell" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Enable Skyline Shell" FontWeight="SemiBold" />
+                                        <TextBlock Text="Off: everything below is off at once and Windows looks classic again (taskbar, tray, work area, Win+A, cursors). Your choices are kept; switch it on, or start Skyline Shell, to bring them back."
+                                                   Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Restore and quit" Command="{Binding RestoreClassicCommand}"
+                                            AutomationProperties.Name="Restore classic Windows look and quit" VerticalAlignment="Center" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Restore classic Windows look and quit" />
+                                        <TextBlock Text="Undoes everything Skyline Shell changed, removes it from startup and quits. Start Skyline Shell from the Start menu to come back."
+                                                   Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Modules" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,6" IsEnabled="{Binding ShellEnabled}">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowMenuBar}" AutomationProperties.Name="Menu bar" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Menu bar" />
+                                        <TextBlock Text="Off also gives the tray icons back to Windows and stops the window guard and Win+A." Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DockEnabled}" AutomationProperties.Name="Dock module" />
+                                    <TextBlock Text="Dock (replaces the Windows taskbar)" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding HostTray}" AutomationProperties.Name="Tray hosting module" />
+                                    <TextBlock Text="Tray icons in the menu bar" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <!-- Hidden in builds without the cursor files (the shared installer and zip: licence) -->
+                                <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding MacCursorsAvailable, Converter={StaticResource BoolToVisibility}}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding UseMacCursors}"
+                                              IsEnabled="{Binding MacCursorsAvailable}" AutomationProperties.Name="Use macOS cursors" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Use macOS cursors" />
+                                        <TextBlock Text="{Binding MacCursorsNote}" Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding WinAControlCenter}" AutomationProperties.Name="Win+A opens Skyline Shell Control Center" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Win+A opens Skyline Shell Control Center" />
+                                        <TextBlock Text="Off: Win+A opens Windows Quick Settings as usual." Style="{StaticResource Secondary}" FontSize="11" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding WinNCalendar}" AutomationProperties.Name="Win+N opens Skyline Shell calendar" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Win+N opens the Skyline Shell calendar" />
+                                        <TextBlock Text="Off: Win+N opens the Windows notification centre." Style="{StaticResource Secondary}" FontSize="11" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Notifications" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,6" IsEnabled="{Binding ShellEnabled}">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowNotifications}"
+                                              AutomationProperties.Name="Show notifications from all apps" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Show notifications from all apps (macOS style)" />
+                                        <TextBlock Text="{Binding NotificationStatus}" Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding NotificationsBlocked, Converter={StaticResource BoolToVisibility}}">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Turn on" Command="{Binding TurnOnNotificationsCommand}"
+                                            AutomationProperties.Name="Turn on Windows notifications" VerticalAlignment="Center" />
+                                    <TextBlock Text="Turn on Windows notifications (one administrator prompt)" VerticalAlignment="Center" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="System" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Autostart}" />
+                                    <TextBlock Text="Launch at login" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowOnAllMonitors}" />
+                                    <TextBlock Text="Show on all displays" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding KeepWindowsBelowBar}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Keep windows below the bar" />
+                                        <TextBlock Text="Moves app windows that open or are dragged under the menu bar. Full-screen apps are never touched."
+                                                   Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}" IsEnabled="{Binding KeepWindowsBelowBar}">
+                                    <TextBlock DockPanel.Dock="Left" Text="Except" Width="110" VerticalAlignment="Center" />
+                                    <TextBox Text="{Binding KeepBelowBarExclusions, UpdateSourceTrigger=LostFocus}"
+                                             ToolTip="Executable names, comma-separated (e.g. obs64, mstsc)" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Use24HourClock}" />
+                                    <TextBlock Text="24-hour clock" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding RunAsAdmin}"
+                                              AutomationProperties.Name="Run Skyline Shell as administrator" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Run Skyline Shell as administrator" />
+                                        <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap"
+                                                   Text="Lets the dock control apps that run as administrator. Starts Skyline Shell through a Task Scheduler task (one UAC prompt to turn on or off). Trade-offs: Windows blocks dragging files from normal apps onto an elevated Skyline Shell, and Skyline Shell runs with full rights. Apps you open from Skyline Shell still start normally, through Explorer." />
+                                        <TextBlock Text="{Binding AdminStatus}" Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"
+                                                   Visibility="{Binding AdminStatus, Converter={StaticResource NullToCollapsed}}" />
+                                        <Button Style="{StaticResource ListRow}" Content="Restart as administrator now" Command="{Binding RestartElevatedCommand}"
+                                                HorizontalAlignment="Left" Margin="0,3,0,0"
+                                                Visibility="{Binding CanRestartElevated, Converter={StaticResource BoolToVisibility}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DebugLogging}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Debug logging" />
+                                        <TextBlock Text="Tray protocol and keyboard-layout details in log.txt" Style="{StaticResource Secondary}" FontSize="11" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ============ Control Center ============ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsControlCenter, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Margin="16,0,16,8">
+                        <DockPanel Margin="4,4,4,6">
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Reset to defaults" Command="{Binding ResetCcCommand}"
+                                    AutomationProperties.Name="Reset Control Center tiles" />
+                            <TextBlock Text="Control Center tiles" Style="{StaticResource CardTitle}" Margin="0" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="4,0,4,8"
+                                   Text="Switch tiles on or off and drag ≡ to reorder. Small tiles fill a 3-column grid next to Wi-Fi and Bluetooth; Display, Sound and Now Playing come below. Tiles this PC does not support are hidden automatically." />
+                        <Border Style="{StaticResource Module}" Padding="6">
+                            <ItemsControl x:Name="CcRowsList" ItemsSource="{Binding CcRows}" Focusable="False" AllowDrop="True"
+                                          DragOver="CcRows_DragOver" Drop="CcRows_Drop" DragLeave="CcRows_DragLeave">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel>
+                                            <Border Height="2" Margin="8,0" Background="{DynamicResource AccentBrush}"
+                                                    Visibility="{Binding DropBefore, Converter={StaticResource BoolToVisibility}}" />
+                                            <DockPanel x:Name="Row" Margin="4,3" Background="Transparent">
+                                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="&#xE700;" FontSize="12" Opacity="0.55" Margin="4,0,10,0"
+                                                           VerticalAlignment="Center" Cursor="SizeAll" Background="Transparent" ToolTip="Drag to reorder"
+                                                           MouseLeftButtonDown="CcRowHandle_MouseDown" MouseMove="CcRowHandle_MouseMove" />
+                                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Shown}" IsEnabled="{Binding Supported}"
+                                                          AutomationProperties.Name="{Binding Name}" />
+                                                <TextBlock DockPanel.Dock="Left" Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="14" Width="22" Margin="0,0,8,0" VerticalAlignment="Center" />
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding Name}" />
+                                                    <TextBlock Text="{Binding Note}" Style="{StaticResource Secondary}" FontSize="11"
+                                                               Visibility="{Binding Note, Converter={StaticResource NullToCollapsed}}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </StackPanel>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Supported}" Value="False">
+                                                <Setter TargetName="Row" Property="Opacity" Value="0.5" />
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </Border>
+                        <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="4,8,4,0"
+                                   Text="Battery details (percentage, charging, time left and power mode) open from the battery in the menu bar." />
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ============ Appearance ============ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsAppearance, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Margin="16,0,16,8">
+                        <TextBlock Text="Menu bar and dock" Style="{StaticResource CardTitle}" Margin="4,4,4,6" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <StackPanel Margin="0,5">
+                                    <TextBlock Text="Bar and dock theme" />
+                                    <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="0,1,0,6"
+                                               Text="Independent from the Windows theme, except Follow Windows, which switches live with it. Control Center's Dark Mode tile changes the Windows theme itself." />
+                                    <Border Style="{StaticResource SegmentHost}" HorizontalAlignment="Left">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="Follow Windows" IsChecked="{Binding ThemeSystem}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="Light" IsChecked="{Binding ThemeLight}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="Dark" IsChecked="{Binding ThemeDark}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="Windows Terminal" IsChecked="{Binding ThemeTerminal}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="Theme" Content="Custom" IsChecked="{Binding ThemeCustom}" />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}" Visibility="{Binding ThemeCustom, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <ItemsControl ItemsSource="{Binding Swatches}" Focusable="False" VerticalAlignment="Center">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <StackPanel Orientation="Horizontal" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Button Width="18" Height="18" Margin="2,0" Focusable="False" ToolTip="{Binding}" Cursor="Hand"
+                                                            Command="{Binding DataContext.SetColorCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}">
+                                                        <Button.Template>
+                                                            <ControlTemplate TargetType="Button">
+                                                                <Ellipse Fill="{Binding}" Stroke="{DynamicResource SeparatorBrush}" StrokeThickness="1" />
+                                                            </ControlTemplate>
+                                                        </Button.Template>
+                                                    </Button>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                        <TextBox Text="{Binding ColorText, UpdateSourceTrigger=LostFocus}" Width="76" Margin="8,0,0,0" ToolTip="Hex colour, e.g. #2E2E30" />
+                                        <Button Style="{StaticResource IconButton}" Margin="4,0,0,0" ToolTip="Pick any colour"
+                                                Command="{Binding PickColorCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}">
+                                            <TextBlock Style="{StaticResource Icon}" Text="&#xE790;" FontSize="13" />
+                                        </Button>
+                                    </StackPanel>
+                                    <TextBlock Text="Background" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Reset" Command="{Binding ResetColorCommand}"
+                                            Visibility="{Binding IsCustomColor, Converter={StaticResource BoolToVisibility}}" />
+                                    <TextBlock Text="{Binding ColorStatus}" Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding OpacityPercent, StringFormat={}{0:0}%}" Width="40" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Opacity" Width="110" VerticalAlignment="Center" />
+                                    <v:MacSlider Style="{StaticResource PrefSlider}" Minimum="0" Maximum="100" Value="{Binding OpacityPercent}" AutomationProperties.Name="Opacity" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding Blur}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Blur behind the bar and panels" />
+                                        <TextBlock Text="{Binding BlurNote}" Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap"
+                                                   Visibility="{Binding BlurNote, Converter={StaticResource NullToCollapsed}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Dock shape" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding DockIconSize, StringFormat={}{0:0} px}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Dock size" Width="130" VerticalAlignment="Center" />
+                                    <v:MacSlider Style="{StaticResource PrefSlider}" Minimum="24" Maximum="64" Value="{Binding DockIconSize}" AutomationProperties.Name="Dock size" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding DockMagnificationText}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Magnification" Width="130" VerticalAlignment="Center" />
+                                    <v:MacSlider Style="{StaticResource PrefSlider}" Minimum="100" Maximum="180" Value="{Binding DockMagnificationPercent}" AutomationProperties.Name="Magnification" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding DockSpacing, StringFormat={}{0:0} px}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Spacing" Width="130" VerticalAlignment="Center" />
+                                    <v:MacSlider Style="{StaticResource PrefSlider}" Minimum="0" Maximum="20" Value="{Binding DockSpacing}" AutomationProperties.Name="Spacing" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding DockCornerRadius, StringFormat={}{0:0} px}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Corner radius" Width="130" VerticalAlignment="Center" />
+                                    <v:MacSlider Style="{StaticResource PrefSlider}" Minimum="0" Maximum="32" Value="{Binding DockCornerRadius}" AutomationProperties.Name="Corner radius" />
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,6"
+                                           Text="Padding, corners, indicators, badges and labels scale with the dock size. Tip: Ctrl + mouse wheel over the dock changes its size." />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Dock overrides" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DockOverrides}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Separate colour, opacity and blur for the dock" />
+                                        <TextBlock Text="Off: the dock always matches the menu bar." Style="{StaticResource Secondary}" FontSize="11" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <StackPanel Visibility="{Binding DockOverrides, Converter={StaticResource BoolToVisibility}}">
+                                    <DockPanel Style="{StaticResource SettingRow}">
+                                        <TextBox DockPanel.Dock="Right" Text="{Binding DockColorText, UpdateSourceTrigger=LostFocus}" Width="76" ToolTip="Hex colour, e.g. #2E2E30" />
+                                        <TextBlock Text="Dock colour" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding DockOpacityPercent, StringFormat={}{0:0}%}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Dock opacity" Width="130" VerticalAlignment="Center" />
+                                    <v:MacSlider Style="{StaticResource PrefSlider}" Minimum="0" Maximum="100" Value="{Binding DockOpacityPercent}" AutomationProperties.Name="Dock opacity" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DockBlur}" />
+                                    <TextBlock Text="Dock blur" VerticalAlignment="Center" />
+                                </DockPanel>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ============ Dock ============ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsDock, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Margin="16,0,16,8">
+                        <Border Style="{StaticResource Module}" Padding="14,6" Margin="0,4,0,0">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DockEnabled}" AutomationProperties.Name="Use Skyline Shell dock" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="Use Skyline Shell dock instead of the Windows taskbar" />
+                                        <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap"
+                                                   Text="The Windows taskbar is hidden while the dock is on and comes back when you turn this off, quit Skyline Shell, or run SkylineShell.exe --restore-taskbar." />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="DockMode" Content="Always visible" IsChecked="{Binding DockAlwaysVisible}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="DockMode" Content="Auto-hide" IsChecked="{Binding DockAutoHide}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="DockMode" Content="Overlay" IsChecked="{Binding DockOverlay}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="Behaviour" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="ClickActive" Content="Minimize" IsChecked="{Binding DockClickMinimize}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="ClickActive" Content="Do nothing" IsChecked="{Binding DockClickNothing}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="Click on the active app" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DockSeparateRunning}" />
+                                    <TextBlock Text="Separate running apps from pinned apps" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding DockShowDownloads}" />
+                                    <TextBlock Text="Show the Downloads stack next to the Recycle Bin" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="Always visible keeps maximized windows above the dock. Auto-hide slides it in when the pointer touches the bottom edge. Overlay floats over windows without reserving space." />
+                            </StackPanel>
+                        </Border>
+
+                        <TextBlock Text="Pinned apps" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,8">
+                            <StackPanel>
+                                <TextBlock Text="{Binding DockPinsSummary}" TextWrapping="Wrap" />
+                                <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,6"
+                                           Text="Drag apps onto the dock from the Start menu, the desktop or File Explorer to pin them; drag icons to reorder; drag an icon out of the dock (or right-click → Keep in Dock) to unpin it; right-click → Add App… to pick one. Drop documents on an app to open them with it, or on the Recycle Bin to delete them." />
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
+                                        <StackPanel Orientation="Horizontal">
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="PinSync" Content="Off" IsChecked="{Binding SyncOff}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="PinSync" Content="Add only" IsChecked="{Binding SyncAdd}" />
+                                            <RadioButton Style="{StaticResource Segment}" GroupName="PinSync" Content="Two-way" IsChecked="{Binding SyncTwoWay}" />
+                                        </StackPanel>
+                                    </Border>
+                                    <TextBlock Text="Sync with Windows taskbar pins" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"
+                                           Text="Apps you pin to the Windows taskbar (for example with Pin to taskbar in Start) appear at the end of the dock's pins. Two-way also removes them when you unpin them in Windows; apps you added in Skyline Shell are never removed automatically. An app you removed from the dock comes back only if you pin it again in Windows." />
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Left" Style="{StaticResource ListRow}" Content="Import now" Command="{Binding ReimportPinsCommand}" AutomationProperties.Name="Import now" />
+                                    <TextBlock Text="{Binding ImportStatus}" Style="{StaticResource Secondary}" VerticalAlignment="Center" Margin="10,0,0,0" TextWrapping="Wrap" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ============ Menu Bar ============ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsMenuBar, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Margin="16,0,16,8">
+                        <TextBlock Text="Left and centre" Style="{StaticResource CardTitle}" Margin="4,4,4,6" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowAppMenus}" />
+                                    <TextBlock Text="App menus (File, Edit, View, Window, Help)" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowQuickLaunch}" />
+                                    <TextBlock Text="Quick launch items" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowActiveApp}" />
+                                    <TextBlock Text="Active app name" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock Text="Right" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding MenuBarIconSize, StringFormat={}{0:0} px}" Width="44" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <TextBlock DockPanel.Dock="Left" Text="Icon size" Width="130" VerticalAlignment="Center" />
+                                    <v:MacSlider Style="{StaticResource PrefSlider}" Minimum="12" Maximum="22" Value="{Binding MenuBarIconSize}"
+                                                 AutomationProperties.Name="Menu bar icon size" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowSpotlight}" />
+                                    <TextBlock Text="Spotlight search" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowNowPlaying}" />
+                                    <TextBlock Text="Now Playing" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowKeyboardLayout}" />
+                                    <TextBlock Text="Keyboard language" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowWifi}" IsEnabled="{Binding WifiPresent}" />
+                                    <TextBlock Text="Wi-Fi" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowBluetooth}" />
+                                    <TextBlock Text="Bluetooth" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowSound}" />
+                                    <TextBlock Text="Sound" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowBrightness}" IsEnabled="{Binding BrightnessSupported}" />
+                                    <TextBlock Text="Brightness" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowBattery}" IsEnabled="{Binding BatteryPresent}" />
+                                    <TextBlock Text="Battery" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowBatteryPercentage}" IsEnabled="{Binding BatteryPresent}" />
+                                    <TextBlock Text="Battery percentage" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowControlCenter}" />
+                                    <TextBlock Text="Control Center" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding ShowClock}" />
+                                    <TextBlock Text="Clock" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- ============ Tray ============ -->
+                <DockPanel Margin="16,0,16,8" Visibility="{Binding IsTray, Converter={StaticResource BoolToVisibility}}">
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Module}" Padding="14,6" Margin="0,4,0,8">
+                        <StackPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <CheckBox DockPanel.Dock="Right" Style="{StaticResource Switch}" IsChecked="{Binding HostTray}" AutomationProperties.Name="Host the tray in Skyline Shell" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Host the tray in Skyline Shell" />
+                                    <TextBlock Text="Tray icons move from the Windows taskbar into the menu bar and go back when this is off or Skyline Shell quits."
+                                               Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DockPanel>
+                            <DockPanel Style="{StaticResource SettingRow}">
+                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="NewIcons" Content="Show" IsChecked="{Binding NewIconsShow}" />
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="NewIcons" Content="Overflow" IsChecked="{Binding NewIconsOverflow}" />
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="NewIcons" Content="Like Windows" IsChecked="{Binding NewIconsLikeWindows}" />
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="New icons" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Reset all" Command="{Binding ResetTrayCommand}" Margin="4,0,0,0"
+                                AutomationProperties.Name="Reset all" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Refresh tray" Command="{Binding RefreshTrayCommand}" Margin="8,0,0,0"
+                                AutomationProperties.Name="Refresh tray" ToolTip="Ask running apps to register their tray icons again" />
+                        <Grid>
+                            <TextBox x:Name="TraySearchBox" Text="{Binding TraySearch, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Text="Search tray items" Style="{StaticResource Secondary}" Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False"
+                                       Visibility="{Binding TraySearch, Converter={StaticResource NullToCollapsed}, ConverterParameter=invert}"
+                                       x:Name="TraySearchHint" />
+                        </Grid>
+                    </DockPanel>
+                    <!-- "Reset all" asks first and says exactly what it resets -->
+                    <Border DockPanel.Dock="Top" Style="{StaticResource Module}" Padding="12,8" Margin="0,0,0,8"
+                            Visibility="{Binding ShowResetConfirm, Converter={StaticResource BoolToVisibility}}">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Cancel" Command="{Binding CancelResetTrayCommand}" Margin="4,0,0,0" />
+                            <Button DockPanel.Dock="Right" Style="{StaticResource ListRow}" Content="Reset" Command="{Binding ConfirmResetTrayCommand}" Margin="8,0,0,0"
+                                    AutomationProperties.Name="Confirm reset" />
+                            <TextBlock TextWrapping="Wrap" VerticalAlignment="Center"
+                                       Text="Reset the order of the tray icons, put every icon back in the overflow (⌄) and set New icons to Overflow? The list of known apps is kept and running apps are asked to register their icons again." />
+                        </DockPanel>
+                    </Border>
+                    <TextBlock DockPanel.Dock="Top" Text="{Binding TrayStatus}" Style="{StaticResource Secondary}" FontSize="11" Margin="4,0,0,6" TextWrapping="Wrap"
+                               Visibility="{Binding TrayStatus, Converter={StaticResource NullToCollapsed}}" />
+                    <TextBlock DockPanel.Dock="Top" Text="Drag ≡ to reorder. Order applies to the bar and the overflow alike. Greyed apps are not running right now."
+                               Style="{StaticResource Secondary}" FontSize="11" Margin="4,0,0,6" />
+
+                    <Border Style="{StaticResource Module}" Padding="6">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl x:Name="TrayRowsList" ItemsSource="{Binding TrayRows}" Focusable="False" AllowDrop="True"
+                                          DragOver="TrayRows_DragOver" Drop="TrayRows_Drop" DragLeave="TrayRows_DragLeave" Background="Transparent">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid>
+                                            <Border x:Name="Marker" Height="2" CornerRadius="1" Background="{DynamicResource AccentBrush}"
+                                                    VerticalAlignment="Top" Opacity="0" IsHitTestVisible="False" />
+                                            <DockPanel x:Name="RowContent" Margin="2,4" ToolTip="{Binding ToolTip}">
+                                                <Border DockPanel.Dock="Left" Width="22" Background="Transparent" Cursor="SizeAll" ToolTip="Drag to reorder"
+                                                        PreviewMouseLeftButtonDown="TrayRowHandle_MouseDown" PreviewMouseMove="TrayRowHandle_MouseMove">
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE700;" FontSize="12" Opacity="0.6" />
+                                                </Border>
+                                                <Image DockPanel.Dock="Left" Source="{Binding Icon}" Width="16" Height="16" Margin="4,0,10,0" />
+                                                <Border DockPanel.Dock="Right" Style="{StaticResource SegmentHost}" Margin="8,0,0,0">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <RadioButton Style="{StaticResource Segment}" GroupName="{Binding GroupName}" Content="Show" IsChecked="{Binding IsShow}" />
+                                                        <RadioButton Style="{StaticResource Segment}" GroupName="{Binding GroupName}" Content="Overflow" IsChecked="{Binding IsOverflow}" />
+                                                        <RadioButton Style="{StaticResource Segment}" GroupName="{Binding GroupName}" Content="Hidden" IsChecked="{Binding IsHidden}" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <StackPanel VerticalAlignment="Center">
+                                                    <TextBlock TextTrimming="CharacterEllipsis">
+                                                        <Run Text="{Binding Name, Mode=OneWay}" />
+                                                        <Run Text="{Binding Status, Mode=OneWay}" Foreground="{DynamicResource SecondaryTextBrush}" FontSize="11" />
+                                                    </TextBlock>
+                                                    <TextBlock Text="{Binding ExePath}" Style="{StaticResource Secondary}" FontSize="10" TextTrimming="CharacterEllipsis"
+                                                               ToolTip="{Binding ExePath}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Grid>
+                                        <DataTemplate.Triggers>
+                                            <DataTrigger Binding="{Binding Running}" Value="False">
+                                                <Setter TargetName="RowContent" Property="Opacity" Value="0.5" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding DropBefore}" Value="True">
+                                                <DataTrigger.EnterActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="Marker" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.EnterActions>
+                                                <DataTrigger.ExitActions>
+                                                    <BeginStoryboard>
+                                                        <Storyboard>
+                                                            <DoubleAnimation Storyboard.TargetName="Marker" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.1" />
+                                                        </Storyboard>
+                                                    </BeginStoryboard>
+                                                </DataTrigger.ExitActions>
+                                            </DataTrigger>
+                                        </DataTemplate.Triggers>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </Border>
+                </DockPanel>
+
+                <!-- ============ Quick Launch ============ -->
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False" Visibility="{Binding IsQuickLaunch, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel Margin="16,0,16,8">
+                        <TextBlock Text="Click focuses the app's most recent window (or starts it). Shift+click or middle-click always opens a new window."
+                                   Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap" Margin="4,4,4,8" />
+                        <ItemsControl ItemsSource="{Binding Launchers}" Focusable="False">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Style="{StaticResource Module}" Padding="12,8" Margin="0,0,0,8">
+                                        <StackPanel>
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="120" />
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <Button Style="{StaticResource IconButton}" ToolTip="Choose an icon"
+                                                        Command="{Binding DataContext.BrowseIconCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                                    <Grid>
+                                                        <TextBlock Style="{StaticResource Icon}" Text="&#xE91B;" FontSize="12" Opacity="0.6" />
+                                                        <Image Source="{Binding Icon, Converter={StaticResource IconPath}}" Width="16" Height="16" />
+                                                    </Grid>
+                                                </Button>
+                                                <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Margin="6,0,0,0" ToolTip="Name" />
+                                                <TextBox Grid.Column="2" Text="{Binding Command, UpdateSourceTrigger=LostFocus}" Margin="6,0,0,0" ToolTip="Executable, path or URL" />
+                                                <Button Grid.Column="3" Style="{StaticResource IconButton}" Margin="4,0,0,0" ToolTip="Browse for a program"
+                                                        Command="{Binding DataContext.BrowseCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE8B7;" FontSize="13" />
+                                                </Button>
+                                                <Button Grid.Column="4" Style="{StaticResource IconButton}" ToolTip="Remove"
+                                                        Command="{Binding DataContext.RemoveLauncherCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}">
+                                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE738;" FontSize="12" />
+                                                </Button>
+                                            </Grid>
+                                            <DockPanel Margin="0,8,0,0">
+                                                <TextBlock DockPanel.Dock="Left" Text="Arguments" Style="{StaticResource Secondary}" VerticalAlignment="Center" Width="74" Margin="34,0,0,0" />
+                                                <TextBox Text="{Binding Arguments, UpdateSourceTrigger=LostFocus}" ToolTip="Optional arguments" />
+                                            </DockPanel>
+                                            <StackPanel Orientation="Horizontal" Margin="34,8,0,0">
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding FocusExisting}" />
+                                                <TextBlock Text="Focus existing window" VerticalAlignment="Center" Margin="8,0,24,0" />
+                                                <CheckBox Style="{StaticResource Switch}" IsChecked="{Binding AlwaysNew}" />
+                                                <TextBlock Text="Click opens a new window" VerticalAlignment="Center" Margin="8,0,0,0" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <Button Style="{StaticResource ListRow}" HorizontalAlignment="Left" Command="{Binding AddLauncherCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" FontSize="12" Margin="0,0,8,0" />
+                                <TextBlock Text="Add item" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </ScrollViewer>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>
+
