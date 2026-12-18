@@ -125,6 +125,38 @@ internal static class UpdateService
         if (manual) return; // Preferences shows "Install now"
         if (IsInstalledCopy && (Automatic || manifest.IsRequiredFor(UpdateVersion.Current)))
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => _ = InstallAsync(manifest));
+        else
+            Prompt(manifest); // "Ask me", or a portable copy that cannot update itself
+    }
+
+    /// <summary>"Ask me": a small centred panel with the release notes, Install (or Download) and Later.</summary>
+    private static void Prompt(UpdateManifest manifest)
+    {
+        string notes = manifest.NotesFor(UiLanguage());
+        string message = $"Version {manifest.Version} is ready (you have {UpdateVersion.Current})." + (notes.Length > 0 ? "\n\n" + notes : "");
+        string confirm = IsInstalledCopy ? "Install" : "Download";
+        System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
+        {
+            Interop.NativeMethods.GetCursorPos(out var pt);
+            Views.PanelHost.Instance.OpenCentered("update", () => new Views.Panels.ConfirmPanel
+            {
+                DataContext = new ViewModels.ConfirmViewModel("Skyline Shell update", message, confirm, () => _ = InstallAsync(manifest)),
+            }, pt.X, pt.Y);
+        });
+    }
+
+    /// <summary>The Windows display language ("en", "ru", "uk"…) for the release notes.</summary>
+    private static string UiLanguage()
+    {
+        try
+        {
+            using var key = Microsoft.Win32.Registry.CurrentUser.OpenSubKey(@"Control Panel\International");
+            return (key?.GetValue("LocaleName") as string)?.Split('-')[0].ToLowerInvariant() ?? "en";
+        }
+        catch
+        {
+            return "en";
+        }
     }
 
     /// <summary>
