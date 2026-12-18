@@ -803,7 +803,7 @@ public sealed class PreferencesViewModel : ObservableObject
     public bool UpdateBusy => UpdateService.State is UpdateService.UpdateState.Checking or UpdateService.UpdateState.Downloading;
     public bool CanCheckForUpdates => !UpdateBusy;
     public bool UpdateAvailable => UpdateService.State == UpdateService.UpdateState.Available && UpdateService.Available != null;
-    public string InstallUpdateText => UpdateService.IsInstalledCopy ? $"Install {UpdateService.Available?.Version}" : "Download";
+    public string InstallUpdateText => UpdateService.CanSelfUpdate ? $"Install {UpdateService.Available?.Version}" : "Download";
 
     public ICommand CheckForUpdatesCommand { get; }
     public ICommand InstallUpdateCommand { get; }

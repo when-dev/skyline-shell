@@ -36,6 +36,13 @@ internal static class UpdateService
     internal static Func<string, string, bool>? LaunchOverride;
     internal static bool? InstalledOverride;
 
+    /// <summary>
+    /// Downloads and installs by itself: an installed copy running with normal rights. With administrator rights the
+    /// updater never touches files in the user-writable updates folder (a planted link could redirect an elevated
+    /// delete or write), so it only opens the release page.
+    /// </summary>
+    public static bool CanSelfUpdate => IsInstalledCopy && (InstalledOverride.HasValue || !WindowActions.IsSelfElevated);
+
     /// <summary>Inno Setup's uninstall key for the installer's AppId.</summary>
     private const string UninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{8F2C6A1E-4B7D-4E59-9C3A-6D1F0B2E7A41}_is1";
 
@@ -123,7 +130,7 @@ internal static class UpdateService
     private static void OnAvailable(UpdateManifest manifest, bool manual)
     {
         if (manual) return; // Preferences shows "Install now"
-        if (IsInstalledCopy && (Automatic || manifest.IsRequiredFor(UpdateVersion.Current)))
+        if (CanSelfUpdate && (Automatic || manifest.IsRequiredFor(UpdateVersion.Current)))
             System.Windows.Application.Current?.Dispatcher.BeginInvoke(() => _ = InstallAsync(manifest));
         else
             Prompt(manifest); // "Ask me", or a portable copy that cannot update itself
@@ -134,7 +141,7 @@ internal static class UpdateService
     {
         string notes = manifest.NotesFor(UiLanguage());
         string message = $"Version {manifest.Version} is ready (you have {UpdateVersion.Current})." + (notes.Length > 0 ? "\n\n" + notes : "");
-        string confirm = IsInstalledCopy ? "Install" : "Download";
+        string confirm = CanSelfUpdate ? "Install" : "Download";
         System.Windows.Application.Current?.Dispatcher.BeginInvoke(() =>
         {
             Interop.NativeMethods.GetCursorPos(out var pt);
@@ -166,8 +173,9 @@ internal static class UpdateService
     public static async Task InstallAsync(UpdateManifest manifest)
     {
         if (!manifest.IsNewerThan(UpdateVersion.Current) || _busy) return;
-        if (!IsInstalledCopy)
+        if (!CanSelfUpdate)
         {
+            // Portable copy, or running as administrator: the browser downloads it with normal rights instead.
             SystemActions.Open((manifest.NotesUrl ?? new Uri(ReleasesUrl)).ToString());
             return;
         }

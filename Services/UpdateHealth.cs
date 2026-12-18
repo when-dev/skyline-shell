@@ -83,8 +83,9 @@ internal static class UpdateHealth
         try
         {
             if ((bool?)marker["autostart"] == true && !AutostartService.IsEnabled) AutostartService.SetEnabled(true);
-            // Keep this version's installer as the rollback for the next update; older ones go.
-            if ((string?)marker["installer"] is { } installer && File.Exists(installer))
+            // Keep this version's installer as the rollback for the next update; older ones go. Not with administrator
+            // rights: no deletes or renames in the user-writable updates folder then.
+            if (!WindowActions.IsSelfElevated && (string?)marker["installer"] is { } installer && File.Exists(installer))
             {
                 foreach (var old in Directory.GetFiles(UpdatesFolder, "previous-*.exe")) File.Delete(old);
                 File.Move(installer, Path.Combine(UpdatesFolder, "previous-" + Path.GetFileName(installer)));
