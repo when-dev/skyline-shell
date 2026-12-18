@@ -1,0 +1,58 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows10.0.19041.0</TargetFramework>
+    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <SelfContained>false</SelfContained>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>SkylineShell</RootNamespace>
+    <AssemblyName>SkylineShell</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\SkylineShell.ico</ApplicationIcon>
+    <StartupObject>SkylineShell.Program</StartupObject>
+    <Version>1.0.0</Version>
+    <Product>Skyline Shell</Product>
+    <Description>macOS-style menu bar for Windows 11</Description>
+
+    <!-- Footprint: no ICU, English-only satellite resources, workstation non-concurrent GC. -->
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <!-- WPF resolves xml:lang="en-US" to a CultureInfo; allow it in invariant mode. -->
+    <PredefinedCulturesOnly>false</PredefinedCulturesOnly>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <UseSystemResourceKeys>true</UseSystemResourceKeys>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+
+    <!-- Publish: framework-dependent, ReadyToRun. WPF is not trim-safe, so no trimming. -->
+    <PublishReadyToRun>true</PublishReadyToRun>
+    <PublishTrimmed>false</PublishTrimmed>
+    <DebugType>embedded</DebugType>
+    <!-- Builds never carry the build machine's folder names (embedded debug info, stack traces). -->
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <RuntimeHostConfigurationOption Include="System.GC.ConserveMemory" Value="7" />
+    <RuntimeHostConfigurationOption Include="System.GC.RetainVM" Value="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\SkylineShell.ico" />
+  </ItemGroup>
+
+  <!-- macOS cursor pack (antiden, macOS-cursors-for-Windows 0.5): copied next to SkylineShell.exe for local builds. Its licence
+       is unclear (MIT file, but "released under the Apple User Agreement"), so the shareable installer leaves it out. -->
+  <ItemGroup>
+    <None Include="Cursors\*.cur;Cursors\*.ani;Cursors\*.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>
