@@ -93,6 +93,12 @@ public partial class App : Application
         }
 
         _ownsSession = true; // from here on this process is Skyline Shell; a second launch above only hands over and leaves
+        if (!selfTest && !UpdateHealth.OnStartup())
+        {
+            // A just-installed update failed to start twice: the classic look is back; do not try a third time.
+            Shutdown(1);
+            return;
+        }
         InstallCrashHandlers();
         base.OnStartup(e);
 
@@ -167,7 +173,18 @@ public partial class App : Application
         Log.Info($"Started (v{typeof(App).Assembly.GetName().Version}, render tier {RenderCapability.Tier >> 16})");
         MemoryTrimmer.Schedule(4000);
         if (selfTest) Dispatcher.BeginInvoke(SelfTest.Run, DispatcherPriority.ApplicationIdle);
-        else UpdateService.Start(); // first check after about a minute, then daily
+        else
+        {
+            UpdateService.Start(); // first check after about a minute, then daily
+            // Running for 30 s counts as a successful start of a just-installed update.
+            var healthy = new DispatcherTimer { Interval = TimeSpan.FromSeconds(30) };
+            healthy.Tick += (_, _) =>
+            {
+                healthy.Stop();
+                UpdateHealth.MarkHealthy();
+            };
+            healthy.Start();
+        }
 
         // Diagnostic: verifies that a fatal crash still releases the AppBar reservation.
         if (Environment.GetEnvironmentVariable("SKYLINESHELL_CRASHTEST") == "1")
