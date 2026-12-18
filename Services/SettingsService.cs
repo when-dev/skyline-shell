@@ -72,7 +72,7 @@ public sealed class TrayItemSetting
 
 public sealed class AppSettings
 {
-    public const int CurrentVersion = 13;
+    public const int CurrentVersion = 14;
 
     /// <summary>Schema version; 0 when read from a v1 file.</summary>
     public int Version { get; set; }
@@ -203,6 +203,15 @@ public sealed class AppSettings
     /// switched off meanwhile and come back when this is off or Skyline Shell quits).
     /// </summary>
     public bool ShowNotifications { get; set; } = true;
+
+    /// <summary>
+    /// What happens when an update is available: "Automatic" (download, verify and install), "Ask" (the default: ask
+    /// first) or "Off" (no checks at all, only "Check for updates" in Preferences).
+    /// </summary>
+    public string UpdateMode { get; set; } = "Ask";
+
+    /// <summary>When the last update check succeeded (UTC), shown in Preferences.</summary>
+    public DateTime? LastUpdateCheckUtc { get; set; }
 
     /// <summary>Win+A toggles Skyline Shell's Control Center instead of Windows Quick Settings.</summary>
     public bool WinAControlCenter { get; set; } = true;
