@@ -124,6 +124,39 @@
                             </StackPanel>
                         </Border>
 
+                        <TextBlock Text="Updates" Style="{StaticResource CardTitle}" />
+                        <Border Style="{StaticResource Module}" Padding="14,6">
+                            <StackPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="UpdateMode" Content="Automatic" IsChecked="{Binding UpdateAutomatic}" />
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="UpdateMode" Content="Ask me" IsChecked="{Binding UpdateAsk}" />
+                                        <RadioButton Style="{StaticResource Segment}" GroupName="UpdateMode" Content="Off" IsChecked="{Binding UpdateOff}" />
+                                    </StackPanel>
+                                    <TextBlock Text="When an update is available" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource SettingRow}">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Style="{StaticResource ListRow}" Content="{Binding InstallUpdateText}" Command="{Binding InstallUpdateCommand}"
+                                                Visibility="{Binding UpdateAvailable, Converter={StaticResource BoolToVisibility}}" Margin="0,0,6,0"
+                                                AutomationProperties.Name="Install update" />
+                                        <Button Style="{StaticResource ListRow}" Content="Check for updates" Command="{Binding CheckForUpdatesCommand}"
+                                                IsEnabled="{Binding CanCheckForUpdates}" AutomationProperties.Name="Check for updates" />
+                                    </StackPanel>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock>
+                                            <Run Text="{Binding VersionText, Mode=OneWay}" />
+                                            <Run Text=" · " />
+                                            <Hyperlink Command="{Binding ReleaseNotesCommand}" Foreground="{DynamicResource AccentBrush}">Release notes</Hyperlink>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding LastCheckText}" Style="{StaticResource Secondary}" FontSize="11" />
+                                        <TextBlock Text="{Binding UpdateStatus}" Style="{StaticResource Secondary}" FontSize="11" TextWrapping="Wrap"
+                                                   Visibility="{Binding UpdateStatus, Converter={StaticResource NullToCollapsed}}" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+
                         <TextBlock Text="Notifications" Style="{StaticResource CardTitle}" />
                         <Border Style="{StaticResource Module}" Padding="14,6" IsEnabled="{Binding ShellEnabled}">
                             <StackPanel>

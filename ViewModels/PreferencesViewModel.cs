@@ -205,6 +205,14 @@ public sealed class PreferencesViewModel : ObservableObject
         });
         RefreshTray();
         App.TrayHost.Changed += OnTrayChanged;
+        UpdateService.Changed += OnUpdateChanged;
+        CheckForUpdatesCommand = new RelayCommand(() => _ = UpdateService.CheckAsync(manual: true));
+        InstallUpdateCommand = new RelayCommand(() =>
+        {
+            if (UpdateService.Available is { } manifest) _ = UpdateService.InstallAsync(manifest);
+        });
+        ReleaseNotesCommand = new RelayCommand(() =>
+            SystemActions.Open((UpdateService.Available?.NotesUrl ?? new Uri(ReleaseNotesUrl)).ToString()));
     }
 
     private string _liveSignature = "";
@@ -763,7 +771,53 @@ public sealed class PreferencesViewModel : ObservableObject
         RefreshTray();
     }
 
-    public void Detach() => App.TrayHost.Changed -= OnTrayChanged;
+    public void Detach()
+    {
+        App.TrayHost.Changed -= OnTrayChanged;
+        UpdateService.Changed -= OnUpdateChanged;
+    }
+
+    // ---------------- Updates ----------------
+
+    private const string ReleaseNotesUrl = "https://when-dev.github.io/skyline-shell/#changelog";
+
+    public bool UpdateAutomatic { get => Settings.UpdateMode == "Automatic"; set { if (value) SetUpdateMode("Automatic"); } }
+    public bool UpdateAsk { get => Settings.UpdateMode is not ("Automatic" or "Off"); set { if (value) SetUpdateMode("Ask"); } }
+    public bool UpdateOff { get => Settings.UpdateMode == "Off"; set { if (value) SetUpdateMode("Off"); } }
+
+    private void SetUpdateMode(string mode)
+    {
+        App.Settings.Update(s => s.UpdateMode = mode);
+        OnPropertyChanged(nameof(UpdateAutomatic));
+        OnPropertyChanged(nameof(UpdateAsk));
+        OnPropertyChanged(nameof(UpdateOff));
+    }
+
+    public string VersionText => $"Version {UpdateVersion.Current}";
+
+    public string LastCheckText => Settings.LastUpdateCheckUtc is { } at
+        ? "Last checked " + at.ToLocalTime().ToString("d MMM yyyy, HH:mm", System.Globalization.CultureInfo.InvariantCulture)
+        : "Not checked yet";
+
+    public string UpdateStatus => UpdateService.Message;
+    public bool UpdateBusy => UpdateService.State is UpdateService.UpdateState.Checking or UpdateService.UpdateState.Downloading;
+    public bool CanCheckForUpdates => !UpdateBusy;
+    public bool UpdateAvailable => UpdateService.State == UpdateService.UpdateState.Available && UpdateService.Available != null;
+    public string InstallUpdateText => UpdateService.IsInstalledCopy ? $"Install {UpdateService.Available?.Version}" : "Download";
+
+    public ICommand CheckForUpdatesCommand { get; }
+    public ICommand InstallUpdateCommand { get; }
+    public ICommand ReleaseNotesCommand { get; }
+
+    private void OnUpdateChanged()
+    {
+        OnPropertyChanged(nameof(UpdateStatus));
+        OnPropertyChanged(nameof(UpdateBusy));
+        OnPropertyChanged(nameof(CanCheckForUpdates));
+        OnPropertyChanged(nameof(UpdateAvailable));
+        OnPropertyChanged(nameof(InstallUpdateText));
+        OnPropertyChanged(nameof(LastCheckText));
+    }
 
     // ---------------- Quick launch ----------------
 
