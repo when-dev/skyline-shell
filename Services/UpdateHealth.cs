@@ -45,6 +45,9 @@ internal static class UpdateHealth
     /// </summary>
     public static bool OnStartup()
     {
+        // With administrator rights the marker in the user-writable data folder is left alone (a planted link could
+        // redirect an elevated write or delete). Updates never install while elevated, so there is nothing to guard.
+        if (WindowActions.IsSelfElevated) return true;
         var marker = Read();
         if (marker is null) return true;
         if (!UpdateVersion.TryParse((string?)marker["version"], out var target) || UpdateVersion.Current != target)
@@ -78,6 +81,7 @@ internal static class UpdateHealth
     /// <summary>The updated version has run for a while: the update worked.</summary>
     public static void MarkHealthy()
     {
+        if (WindowActions.IsSelfElevated) return; // see OnStartup: no file operations with administrator rights
         var marker = Read();
         if (marker is null) return;
         try
@@ -118,6 +122,7 @@ internal static class UpdateHealth
 
     private static void Delete()
     {
+        if (WindowActions.IsSelfElevated) return;
         try
         {
             File.Delete(MarkerPath);
