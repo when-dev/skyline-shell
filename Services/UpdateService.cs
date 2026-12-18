@@ -176,17 +176,22 @@ internal static class UpdateService
         {
             Set(UpdateState.Downloading, $"Downloading Skyline Shell {manifest.Version}…");
             string installer = await DownloadAsync(manifest);
-            if (!UpdateVerifier.InstallerMatches(installer, manifest))
+            // Held open (read sharing only) from the hash check until the installer has started: no swap in between.
+            using (var verified = UpdateVerifier.OpenVerified(installer, manifest))
             {
-                File.Delete(installer);
-                throw new UpdateException("The downloaded installer does not match the signed SHA-256, so it was deleted.");
+                if (verified is null)
+                {
+                    File.Delete(installer);
+                    throw new UpdateException("The downloaded installer does not match the signed SHA-256, so it was deleted.");
+                }
+                UpdateHealth.BeginUpdate(manifest.Version, installer);
+                string log = Path.Combine(UpdateHealth.UpdatesFolder, $"install-{manifest.Version}.log");
+                DeleteIfPresent(log);
+                string arguments = $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /SKYLINERESTART=1 /LOG=\"{log}\"";
+                Log.Info($"Update: installing {manifest.Version} ({installer})");
+                bool started = LaunchOverride?.Invoke(installer, arguments) ?? Launch(installer, arguments);
+                if (!started) throw new UpdateException("The installer could not be started.");
             }
-            UpdateHealth.BeginUpdate(manifest.Version, installer);
-            string log = Path.Combine(UpdateHealth.UpdatesFolder, $"install-{manifest.Version}.log");
-            string arguments = $"/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /CLOSEAPPLICATIONS /RESTARTAPPLICATIONS /SKYLINERESTART=1 /LOG=\"{log}\"";
-            Log.Info($"Update: installing {manifest.Version} ({installer})");
-            bool started = LaunchOverride?.Invoke(installer, arguments) ?? Launch(installer, arguments);
-            if (!started) throw new UpdateException("The installer could not be started.");
             Set(UpdateState.Downloading, $"Installing Skyline Shell {manifest.Version}…");
             if (LaunchOverride is null) App.Quit(); // the installer then starts the new version
         }
@@ -203,9 +208,13 @@ internal static class UpdateService
 
     private static async Task<string> DownloadAsync(UpdateManifest manifest)
     {
-        Directory.CreateDirectory(UpdateHealth.UpdatesFolder);
+        var folder = Directory.CreateDirectory(UpdateHealth.UpdatesFolder);
+        if (folder.Attributes.HasFlag(FileAttributes.ReparsePoint))
+            throw new UpdateException("The updates folder is a link to somewhere else; not downloading into it.");
         string target = Path.Combine(UpdateHealth.UpdatesFolder, $"SkylineShell-Setup-{manifest.Version}.exe");
         string partial = target + ".partial";
+        DeleteIfPresent(partial);
+        DeleteIfPresent(target);
         if (FetchOverride != null)
         {
             await File.WriteAllBytesAsync(partial, await FetchOverride(manifest.InstallerUrl));
@@ -231,10 +240,23 @@ internal static class UpdateService
         return target;
     }
 
+    /// <summary>Removes a leftover file or link at <paramref name="path"/> (a link is removed itself, never followed).</summary>
+    private static void DeleteIfPresent(string path)
+    {
+        if (File.Exists(path) || Directory.Exists(path)) File.Delete(path);
+    }
+
     private static bool Launch(string installer, string arguments)
     {
         try
         {
+            if (WindowActions.IsSelfElevated)
+            {
+                // Never run a file from a user-writable folder with administrator rights: start it through Explorer at
+                // normal rights. The installer is per-user and needs no elevation.
+                ShellLauncher.Open(installer, arguments);
+                return true;
+            }
             using var process = Process.Start(new ProcessStartInfo(installer, arguments) { UseShellExecute = false });
             return process != null;
         }

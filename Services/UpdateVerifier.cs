@@ -51,10 +51,31 @@ internal static class UpdateVerifier
     /// <summary>True when <paramref name="file"/> has exactly the size and SHA-256 the manifest promises.</summary>
     public static bool InstallerMatches(string file, UpdateManifest manifest)
     {
-        var info = new FileInfo(file);
-        if (!info.Exists || info.Length != manifest.Size) return false;
-        using var stream = File.OpenRead(file);
-        return Convert.ToHexString(SHA256.HashData(stream)).Equals(manifest.Sha256, StringComparison.OrdinalIgnoreCase);
+        using var stream = OpenVerified(file, manifest);
+        return stream != null;
+    }
+
+    /// <summary>
+    /// Opens the installer so nobody can change or replace it (read sharing only), and checks size and SHA-256 through
+    /// that same handle. Keep the returned stream open until the installer process has started: what was verified is
+    /// then exactly what runs. Null when it does not match.
+    /// </summary>
+    public static FileStream? OpenVerified(string file, UpdateManifest manifest)
+    {
+        if (!File.Exists(file) || File.GetAttributes(file).HasFlag(FileAttributes.ReparsePoint)) return null;
+        var stream = new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.Read);
+        try
+        {
+            if (stream.Length == manifest.Size &&
+                Convert.ToHexString(SHA256.HashData(stream)).Equals(manifest.Sha256, StringComparison.OrdinalIgnoreCase))
+                return stream;
+        }
+        catch
+        {
+            // unreadable: treated as a mismatch
+        }
+        stream.Dispose();
+        return null;
     }
 
     // Kept out of line so the BouncyCastle assembly loads only when a manifest is actually verified.
